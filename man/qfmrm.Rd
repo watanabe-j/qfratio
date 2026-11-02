@@ -21,6 +21,7 @@ qfmrm(
   m = 100L,
   mu = rep.int(0, n),
   Sigma = diag(n),
+  method = c("series", "integration"),
   tol_zero = .Machine$double.eps * 100,
   tol_sing = tol_zero,
   simplify_ratio = TRUE,
@@ -183,6 +184,9 @@ vector.}
 \eqn{\mathbf{x}}{x}.  Default identity matrix.  Accommodated only by
 the front-end \code{qfmrm()}.  See \dQuote{Details}.}
 
+\item{method}{Specifies whether the moment is evaluated with \code{"series"} (default)
+or \code{"integration"}.  See \dQuote{Details}.}
+
 \item{tol_zero}{Tolerance with which numerical zero is determined.  Used to determine,
 e.g., whether \code{mu} is a zero vector, \code{A} or \code{B} equals
 the identity matrix, etc.}
@@ -266,24 +270,25 @@ special form:
 the following \dQuote{internal} functions for actual calculation,
 as appropriate.
 
-\code{qfmrm_ApBIqr_int()}: For \eqn{\mathbf{D} = \mathbf{I}_n}{D = I_n} and
-positive-integral \eqn{p}
+\code{qfmrm_ApBIqr_int()}: Series method for
+\eqn{\mathbf{D} = \mathbf{I}_n}{D = I_n} and positive-integral \eqn{p}
 
-\code{qfmrm_ApBIqr_npi()}: For \eqn{\mathbf{D} = \mathbf{I}_n}{D = I_n} and
-non-integral \eqn{p}
+\code{qfmrm_ApBIqr_npi()}: Series method for
+\eqn{\mathbf{D} = \mathbf{I}_n}{D = I_n} and non-integral \eqn{p}
 
-\code{qfmrm_IpBDqr_gen()}: For \eqn{\mathbf{A} = \mathbf{I}_n}{A = I_n}
+\code{qfmrm_IpBDqr_gen()}: Series method for
+\eqn{\mathbf{A} = \mathbf{I}_n}{A = I_n}
 
-\code{qfmrm_ApBDqr_int()}: For general \eqn{\mathbf{A}}{A},
+\code{qfmrm_ApBDqr_int()}: Series method for general \eqn{\mathbf{A}}{A},
 \eqn{\mathbf{B}}{B}, and \eqn{\mathbf{D}}{D}, and positive-integral \eqn{p}
 
-\code{qfmrm_ApBDqr_npi()}: For general \eqn{\mathbf{A}}{A},
+\code{qfmrm_ApBDqr_npi()}: Series method for general \eqn{\mathbf{A}}{A},
 \eqn{\mathbf{B}}{B}, and \eqn{\mathbf{D}}{D}, and non-integral \eqn{p}
 
-\code{qfmrm_integ_int()}: For general \eqn{\mathbf{A}}{A},
+\code{qfmrm_integ_int()}: Integration method for general \eqn{\mathbf{A}}{A},
 \eqn{\mathbf{B}}{B}, and \eqn{\mathbf{D}}{D}, and positive-integral \eqn{p}.
 
-\code{qfmrm_integ_npi()}: For general \eqn{\mathbf{A}}{A},
+\code{qfmrm_integ_npi()}: Integration method for general \eqn{\mathbf{A}}{A},
 \eqn{\mathbf{B}}{B}, and \eqn{\mathbf{D}}{D}, and non-integral \eqn{p}.
 }
 \details{

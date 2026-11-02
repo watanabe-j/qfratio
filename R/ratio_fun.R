@@ -12,7 +12,7 @@
 #' \eqn{\mathbf{A}}{A}, \eqn{\mathbf{B}}{B}, and \eqn{p}.  Usually
 #' the best one is automatically selected.
 #'
-#' These functions use infinite series expressions based on the joint
+#' These functions by default use infinite series expressions based on the joint
 #' moment-generating function (with the top-order zonal/invariant polynomials)
 #' (see Smith 1989, Hillier et al. 2009, 2014; Bao and Kan 2013), and the
 #' results are typically partial (truncated) sums from these infinite series,
@@ -26,6 +26,12 @@
 #' \code{print} method only displays the terminal partial sum and its
 #' error bound (when available).  Use \code{plot()} for visual inspection,
 #' or the ordinary list element access as required.
+#'
+#' Alternatively, with \code{method = "integration"}, the integral expressions
+#' of Bao and Kan (2013, section 3) are evaluated with numerical integration
+#' using \code{\link[stats]{integrate}()} or its equivalent in
+#' \proglang{gsl}.  The computation is typically slow but can be useful when
+#' the series evaluation is too slow to converge.
 #'
 #' In most cases, \code{p} and \code{q} must be nonnegative
 #' (in addition, \code{p} must be an integer in
@@ -153,6 +159,9 @@
 #'   Covariance matrix \eqn{\mathbf{\Sigma}}{\Sigma} of
 #'   \eqn{\mathbf{x}}{x}.  Default identity matrix.  Accommodated only by
 #'   the front-end \code{qfrm()}.  See \dQuote{Details}.
+#' @param method
+#'   Specifies whether the moment is evaluated with \code{"series"} (default)
+#'   or \code{"integration"}.  See \dQuote{Details}.
 #' @param tol_zero
 #'   Tolerance with which numerical zero is determined.  Used to determine,
 #'   e.g., whether \code{mu} is a zero vector, \code{A} or \code{B} equals
@@ -231,7 +240,8 @@
 #' A \code{\link[=new_qfrm]{qfrm}} object consisting of the following:
 #' \describe{
 #'   \item{\code{$statistic}}{evaluation result (\code{sum(terms)})}
-#'   \item{\code{$terms}}{vector of \eqn{0}th to \eqn{m}th order terms}
+#'   \item{\code{$terms}}{vector of \eqn{0}th to \eqn{m}th order terms, or same
+#'                        as \code{statistic} in case of non-series evaluation}
 #'   \item{\code{$error_bound}}{error bound of \code{statistic}}
 #'   \item{\code{$seq_error}}{vector of error bounds corresponding to
 #'                            partial sums (\code{cumsum(terms)})}
@@ -321,8 +331,10 @@
 #'
 qfrm <- function(A, B, p = 1, q = p, m = 100L,
                  mu = rep.int(0, n), Sigma = diag(n),
+                 method = c("series", "integration"),
                  tol_zero = .Machine$double.eps * 100,
                  tol_sing = tol_zero, simplify_ratio = TRUE, ...) {
+    method <- match.arg(method)
     ## If A or B is missing, let it be an identity matrix
     ## If they are given, symmetrize
     if (missing(A)) {
@@ -385,9 +397,21 @@ qfrm <- function(A, B, p = 1, q = p, m = 100L,
     ## Safeguard against vectorization where options may or may not be needed:
     ## Final result is obtained from one of internals with do.call()
     ## Arguments are stored in a list and unrequired ones are eraced
-    arg_list <- list(A = A, p = p, q = q, m = m, mu = mu,
+    arg_list <- list(A = A, p = p, q = q, mu = mu,
                      tol_zero = tol_zero, tol_sing = tol_sing)
     arg_list <- c(arg_list, list(...))
+    if (method == "integration") {
+        arg_list[["B"]] <- B
+        arg_list[c("check_convergence", "cpp_method", "nthreads",
+                   "alphaA", "alphaB", "tol_conv", "thr_margin")] <- NULL
+        if ((p %% 1) == 0) {
+            return(do.call(qfrm_integ_int, arg_list))
+        } else {
+            return(do.call(qfrm_integ_npi, arg_list))
+        }
+    }
+    arg_list[["m"]] <- m
+    arg_list[c("epsabs", "epsrel", "limit")] <- NULL
     if (iseq(B, In, tol_zero) || q == 0) {
         ## When q == 0, B can be replaced by In
         arg_list[c("alphaB")] <- NULL
@@ -563,8 +587,10 @@ qfrm <- function(A, B, p = 1, q = p, m = 100L,
 #'
 qfmrm <- function(A, B, D, p = 1, q = p / 2, r = q, m = 100L,
                   mu = rep.int(0, n), Sigma = diag(n),
+                  method = c("series", "integration"),
                   tol_zero = .Machine$double.eps * 100,
                   tol_sing = tol_zero, simplify_ratio = TRUE, ...) {
+    method <- match.arg(method)
     ## If A, B, or D is missing, let it be an identity matrix
     ## If they are given, symmetrize
     if (missing(A)) {
@@ -693,9 +719,21 @@ qfmrm <- function(A, B, D, p = 1, q = p / 2, r = q, m = 100L,
         q <- r
         r <- qtemp
     }
-    arg_list <- list(A = A, B = B, p = p, q = q, r = r, m = m, mu = mu,
+    arg_list <- list(A = A, B = B, p = p, q = q, r = r, mu = mu,
                      tol_zero = tol_zero, tol_sing = tol_sing)
     arg_list <- c(arg_list, list(...))
+    if (method == "integration") {
+        arg_list[["D"]] <- D
+        arg_list[c("check_convergence", "cpp_method", "nthreads", "alphaA",
+                   "alphaB", "alphaD", "tol_conv", "thr_margin")] <- NULL
+        if ((p %% 1) == 0) {
+            return(do.call(qfmrm_integ_int, arg_list))
+        } else {
+            return(do.call(qfmrm_integ_npi, arg_list))
+        }
+    }
+    arg_list[["m"]] <- m
+    arg_list[c("epsabs", "epsrel", "limit")] <- NULL
     if (iseq(D, In, tol_zero)) {
         arg_list["alphaD"] <- NULL
         if ((p %% 1) == 0 && p >= 0) {
@@ -1127,8 +1165,8 @@ qfpm_ABDpqr_int <- function(A, B, D, p = 1, q = 1, r = 1,
 ##
 #' Positive integer moment of ratio of quadratic forms in normal variables
 #'
-#' \code{qfrm_ApIq_int()}: For \eqn{\mathbf{B} = \mathbf{I}_n}{B = I_n} and
-#' positive-integral \eqn{p}.
+#' \code{qfrm_ApIq_int()}: Series method for
+#' \eqn{\mathbf{B} = \mathbf{I}_n}{B = I_n} and positive-integral \eqn{p}.
 #'
 #' ## Exact method for \code{qfrm_ApIq_int()}
 #' An exact expression of the moment is available when
@@ -1226,7 +1264,8 @@ qfrm_ApIq_int <- function(A, p = 1, q = p, m = 100L, mu = rep.int(0, n),
 ##### qfrm_ApIq_npi #####
 #' Non-positive-integer moment of ratio of quadratic forms in normal variables
 #'
-#' \code{qfrm_ApIq_npi()}: For \eqn{\mathbf{B} = \mathbf{I}_n}{B = I_n} and
+#' \code{qfrm_ApIq_npi()}: Series method for
+#' \eqn{\mathbf{B} = \mathbf{I}_n}{B = I_n} and
 #' non-positive-integral \eqn{p} (fraction or negative).
 #'
 #' @rdname qfrm
@@ -1368,7 +1407,7 @@ qfrm_ApIq_npi <- function(A, p = 1, q = p, m = 100L, mu = rep.int(0, n),
 ##### qfrm_ApBq_int #####
 #' Positive integer moment of ratio of quadratic forms
 #'
-#' \code{qfrm_ApBq_int()}: For general \eqn{\mathbf{B}}{B} and
+#' \code{qfrm_ApBq_int()}: Series method for general \eqn{\mathbf{B}}{B} and
 #' positive-integral \eqn{p}.
 #'
 #'
@@ -1581,7 +1620,7 @@ qfrm_ApBq_int <- function(A, B, p = 1, q = p, m = 100L, mu = rep.int(0, n),
 ##### qfrm_ApBq_npi #####
 #' Non-positive-integer moment of ratio of quadratic forms
 #'
-#' \code{qfrm_ApBq_npi()}: For general \eqn{\mathbf{B}}{B} and
+#' \code{qfrm_ApBq_npi()}: Series method for general \eqn{\mathbf{B}}{B} and
 #' non-integral \eqn{p}.
 #'
 #' @rdname qfrm
@@ -1749,8 +1788,8 @@ qfrm_ApBq_npi <- function(A, B, p = 1, q = p, m = 100L, mu = rep.int(0, n),
 ##### qfrm_integ_int #####
 #' Positive integer moment of ratio of quadratic forms
 #'
-#' \code{qfrm_integ_int()}: For general \eqn{\mathbf{B}}{B} and
-#' positive-integral \eqn{p}.
+#' \code{qfrm_integ_int()}: Integration method for general \eqn{\mathbf{B}}{B}
+#' and positive-integral \eqn{p}.
 #'
 #'
 #' @rdname qfrm
@@ -1893,8 +1932,8 @@ qfrm_integ_int <- function(A, B, p = 1, q = p, mu = rep.int(0, n),
 ##### qfrm_integ_npi #####
 #' Non-positive-integer moment of ratio of quadratic forms
 #'
-#' \code{qfrm_integ_npi()}: For general \eqn{\mathbf{B}}{B} and
-#' non-integral \eqn{p}.
+#' \code{qfrm_integ_npi()}: Integration method for general \eqn{\mathbf{B}}{B}
+#' and non-integral \eqn{p}.
 #'
 #' @rdname qfrm
 #'
@@ -2072,8 +2111,8 @@ qfrm_integ_npi <- function(A, B, p = 0.5, q = p, mu = rep.int(0, n),
 ##### qfmrm_ApBIqr_int #####
 #' Positive integer moment of multiple ratio when D is identity
 #'
-#' \code{qfmrm_ApBIqr_int()}: For \eqn{\mathbf{D} = \mathbf{I}_n}{D = I_n} and
-#' positive-integral \eqn{p}
+#' \code{qfmrm_ApBIqr_int()}: Series method for
+#' \eqn{\mathbf{D} = \mathbf{I}_n}{D = I_n} and positive-integral \eqn{p}
 #'
 #' @rdname qfmrm
 #'
@@ -2320,8 +2359,8 @@ qfmrm_ApBIqr_int <- function(A, B, p = 1, q = 1, r = 1, m = 100L,
 ##### qfmrm_ApBIqr_npi #####
 #' Non-positive-integer moment of multiple ratio when D is identity
 #'
-#' \code{qfmrm_ApBIqr_npi()}: For \eqn{\mathbf{D} = \mathbf{I}_n}{D = I_n} and
-#' non-integral \eqn{p}
+#' \code{qfmrm_ApBIqr_npi()}: Series method for
+#' \eqn{\mathbf{D} = \mathbf{I}_n}{D = I_n} and non-integral \eqn{p}
 #'
 #'
 #' @rdname qfmrm
@@ -2518,7 +2557,8 @@ qfmrm_ApBIqr_npi <- function(A, B, p = 1, q = 1, r = 1, m = 100L,
 ##### qfmrm_IpBDqr_gen #####
 #' Moment of multiple ratio when A is identity
 #'
-#' \code{qfmrm_IpBDqr_gen()}: For \eqn{\mathbf{A} = \mathbf{I}_n}{A = I_n}
+#' \code{qfmrm_IpBDqr_gen()}: Series method for
+#' \eqn{\mathbf{A} = \mathbf{I}_n}{A = I_n}
 #'
 #' @rdname qfmrm
 #'
@@ -2724,7 +2764,7 @@ qfmrm_IpBDqr_gen <- function(B, D, p = 1, q = 1, r = 1, mu = rep.int(0, n),
 ##### qfmrm_ApBDqr_int #####
 #' Positive integer moment of multiple ratio
 #'
-#' \code{qfmrm_ApBDqr_int()}: For general \eqn{\mathbf{A}}{A},
+#' \code{qfmrm_ApBDqr_int()}: Series method for general \eqn{\mathbf{A}}{A},
 #' \eqn{\mathbf{B}}{B}, and \eqn{\mathbf{D}}{D}, and positive-integral \eqn{p}
 #'
 #' @rdname qfmrm
@@ -2945,7 +2985,7 @@ qfmrm_ApBDqr_int <- function(A, B, D, p = 1, q = 1, r = 1, m = 100L,
 ##### qfmrm_ApBDqr_npi #####
 #' Positive integer moment of multiple ratio
 #'
-#' \code{qfmrm_ApBDqr_npi()}: For general \eqn{\mathbf{A}}{A},
+#' \code{qfmrm_ApBDqr_npi()}: Series method for general \eqn{\mathbf{A}}{A},
 #' \eqn{\mathbf{B}}{B}, and \eqn{\mathbf{D}}{D}, and non-integral \eqn{p}
 #'
 #' @rdname qfmrm
@@ -3188,7 +3228,7 @@ qfmrm_ApBDqr_npi <- function(A, B, D, p = 1, q = 1, r = 1,
 ##### qfmrm_integ_int #####
 #' Integer moment of multiple ratio
 #'
-#' \code{qfmrm_integ_int()}: For general \eqn{\mathbf{A}}{A},
+#' \code{qfmrm_integ_int()}: Integration method for general \eqn{\mathbf{A}}{A},
 #' \eqn{\mathbf{B}}{B}, and \eqn{\mathbf{D}}{D}, and positive-integral \eqn{p}.
 #'
 #' @rdname qfmrm
@@ -3437,7 +3477,7 @@ qfmrm_integ_int <- function(A, B, D, p = 1, q = 1, r = 1, mu = rep.int(0, n),
 ##### qfmrm_integ_npi #####
 #' Non-positive-integer moment of multiple ratio
 #'
-#' \code{qfmrm_integ_npi()}: For general \eqn{\mathbf{A}}{A},
+#' \code{qfmrm_integ_npi()}: Integration method for general \eqn{\mathbf{A}}{A},
 #' \eqn{\mathbf{B}}{B}, and \eqn{\mathbf{D}}{D}, and non-integral \eqn{p}.
 #'
 #' @rdname qfmrm

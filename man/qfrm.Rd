@@ -18,6 +18,7 @@ qfrm(
   m = 100L,
   mu = rep.int(0, n),
   Sigma = diag(n),
+  method = c("series", "integration"),
   tol_zero = .Machine$double.eps * 100,
   tol_sing = tol_zero,
   simplify_ratio = TRUE,
@@ -145,6 +146,9 @@ vector.}
 \eqn{\mathbf{x}}{x}.  Default identity matrix.  Accommodated only by
 the front-end \code{qfrm()}.  See \dQuote{Details}.}
 
+\item{method}{Specifies whether the moment is evaluated with \code{"series"} (default)
+or \code{"integration"}.  See \dQuote{Details}.}
+
 \item{tol_zero}{Tolerance with which numerical zero is determined.  Used to determine,
 e.g., whether \code{mu} is a zero vector, \code{A} or \code{B} equals
 the identity matrix, etc.}
@@ -222,7 +226,8 @@ for caveat in multiple integration.}
 A \code{\link[=new_qfrm]{qfrm}} object consisting of the following:
 \describe{
 \item{\code{$statistic}}{evaluation result (\code{sum(terms)})}
-\item{\code{$terms}}{vector of \eqn{0}th to \eqn{m}th order terms}
+\item{\code{$terms}}{vector of \eqn{0}th to \eqn{m}th order terms, or same
+as \code{statistic} in case of non-series evaluation}
 \item{\code{$error_bound}}{error bound of \code{statistic}}
 \item{\code{$seq_error}}{vector of error bounds corresponding to
 partial sums (\code{cumsum(terms)})}
@@ -240,26 +245,27 @@ the following functions which does the actual calculation, depending on
 \eqn{\mathbf{A}}{A}, \eqn{\mathbf{B}}{B}, and \eqn{p}.  Usually
 the best one is automatically selected.
 
-\code{qfrm_ApIq_int()}: For \eqn{\mathbf{B} = \mathbf{I}_n}{B = I_n} and
-positive-integral \eqn{p}.
+\code{qfrm_ApIq_int()}: Series method for
+\eqn{\mathbf{B} = \mathbf{I}_n}{B = I_n} and positive-integral \eqn{p}.
 
-\code{qfrm_ApIq_npi()}: For \eqn{\mathbf{B} = \mathbf{I}_n}{B = I_n} and
+\code{qfrm_ApIq_npi()}: Series method for
+\eqn{\mathbf{B} = \mathbf{I}_n}{B = I_n} and
 non-positive-integral \eqn{p} (fraction or negative).
 
-\code{qfrm_ApBq_int()}: For general \eqn{\mathbf{B}}{B} and
+\code{qfrm_ApBq_int()}: Series method for general \eqn{\mathbf{B}}{B} and
 positive-integral \eqn{p}.
 
-\code{qfrm_ApBq_npi()}: For general \eqn{\mathbf{B}}{B} and
+\code{qfrm_ApBq_npi()}: Series method for general \eqn{\mathbf{B}}{B} and
 non-integral \eqn{p}.
 
-\code{qfrm_integ_int()}: For general \eqn{\mathbf{B}}{B} and
-positive-integral \eqn{p}.
+\code{qfrm_integ_int()}: Integration method for general \eqn{\mathbf{B}}{B}
+and positive-integral \eqn{p}.
 
-\code{qfrm_integ_npi()}: For general \eqn{\mathbf{B}}{B} and
-non-integral \eqn{p}.
+\code{qfrm_integ_npi()}: Integration method for general \eqn{\mathbf{B}}{B}
+and non-integral \eqn{p}.
 }
 \details{
-These functions use infinite series expressions based on the joint
+These functions by default use infinite series expressions based on the joint
 moment-generating function (with the top-order zonal/invariant polynomials)
 (see Smith 1989, Hillier et al. 2009, 2014; Bao and Kan 2013), and the
 results are typically partial (truncated) sums from these infinite series,
@@ -273,6 +279,12 @@ and error bounds corresponding to these (see \dQuote{Values}).  The
 \code{print} method only displays the terminal partial sum and its
 error bound (when available).  Use \code{plot()} for visual inspection,
 or the ordinary list element access as required.
+
+Alternatively, with \code{method = "integration"}, the integral expressions
+of Bao and Kan (2013, section 3) are evaluated with numerical integration
+using \code{\link[stats]{integrate}()} or its equivalent in
+\proglang{gsl}.  The computation is typically slow but can be useful when
+the series evaluation is too slow to converge.
 
 In most cases, \code{p} and \code{q} must be nonnegative
 (in addition, \code{p} must be an integer in
