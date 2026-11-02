@@ -1900,7 +1900,7 @@ qfrm_integ_int <- function(A, B, p = 1, q = p, mu = rep.int(0, n),
 #'
 #' @export
 #'
-qfrm_integ_npi <- function(A, B, p = 1, q = p, mu = rep.int(0, n),
+qfrm_integ_npi <- function(A, B, p = 0.5, q = p, mu = rep.int(0, n),
                            error_bound = FALSE,
                            use_cpp = TRUE, stop_on_error = TRUE,
                            tol_zero = .Machine$double.eps * 100,
@@ -3444,7 +3444,8 @@ qfmrm_integ_int <- function(A, B, D, p = 1, q = 1, r = 1, mu = rep.int(0, n),
 #'
 #' @export
 #'
-qfmrm_integ_npi <- function(A, B, D, p = 1, q = 1, r = 1, mu = rep.int(0, n),
+qfmrm_integ_npi <- function(A, B, D, p = 0.5, q = 0.5, r = 0.5,
+                            mu = rep.int(0, n),
                             error_bound = FALSE,
                             use_cpp = TRUE, stop_on_error = TRUE,
                             tol_zero = .Machine$double.eps * 100,

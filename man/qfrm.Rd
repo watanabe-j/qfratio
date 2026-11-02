@@ -113,7 +113,7 @@ qfrm_integ_int(
 qfrm_integ_npi(
   A,
   B,
-  p = 1,
+  p = 0.5,
   q = p,
   mu = rep.int(0, n),
   error_bound = FALSE,
