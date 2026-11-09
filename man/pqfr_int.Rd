@@ -123,7 +123,7 @@ numerical integration, or root finding.  If
 \code{FALSE}, further execution is attempted regardless.}
 
 \item{use_cpp}{Logical to specify whether the calculation is done with \proglang{C++}
-functions via \code{Rcpp}.  \code{TRUE} by default.}
+functions via \pkg{Rcpp}.  \code{TRUE} by default.}
 
 \item{tol_zero}{Tolerance with which numerical zero is determined.  Used to determine,
 e.g., whether \code{mu} is a zero vector, \code{A} or \code{B} equals

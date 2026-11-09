@@ -21,6 +21,7 @@ qfmrm(
   m = 100L,
   mu = rep.int(0, n),
   Sigma = diag(n),
+  method = c("series", "integration"),
   tol_zero = .Machine$double.eps * 100,
   tol_sing = tol_zero,
   simplify_ratio = TRUE,
@@ -139,6 +140,7 @@ qfmrm_integ_int(
   r = 1,
   mu = rep.int(0, n),
   integ_method = c("univariate", "cubature"),
+  error_bound = FALSE,
   use_cpp = TRUE,
   stop_on_error = TRUE,
   tol_zero = .Machine$double.eps * 100,
@@ -152,11 +154,12 @@ qfmrm_integ_npi(
   A,
   B,
   D,
-  p = 1,
-  q = 1,
-  r = 1,
+  p = 0.5,
+  q = 0.5,
+  r = 0.5,
   mu = rep.int(0, n),
   integ_method = c("univariate", "cubature"),
+  error_bound = FALSE,
   use_cpp = TRUE,
   stop_on_error = TRUE,
   tol_zero = .Machine$double.eps * 100,
@@ -182,6 +185,9 @@ vector.}
 \item{Sigma}{Covariance matrix \eqn{\mathbf{\Sigma}}{\Sigma} of
 \eqn{\mathbf{x}}{x}.  Default identity matrix.  Accommodated only by
 the front-end \code{qfmrm()}.  See \dQuote{Details}.}
+
+\item{method}{Specifies whether the moment is evaluated with \code{"series"} (default)
+or \code{"integration"}.  See \dQuote{Details}.}
 
 \item{tol_zero}{Tolerance with which numerical zero is determined.  Used to determine,
 e.g., whether \code{mu} is a zero vector, \code{A} or \code{B} equals
@@ -213,7 +219,7 @@ compared with \code{tol_conv}}
 }}
 
 \item{use_cpp}{Logical to specify whether the calculation is done with \proglang{C++}
-functions via \code{Rcpp}.  \code{TRUE} by default.}
+functions via \pkg{Rcpp}.  \code{TRUE} by default.}
 
 \item{cpp_method}{Method used in \proglang{C++} calculations to avoid numerical
 overflow/underflow (see \dQuote{Details}).  Options:
@@ -251,6 +257,14 @@ after Bao and Kan (2013); numerical error unavailable}
 with \pkg{RcppNumerical}; numerical error available, but
 slow and prone to failure}
 }}
+
+\item{stop_on_error}{If \code{TRUE}, execution is stopped upon an error (including
+non-convergence) in numerical integration.  If \code{FALSE}, further
+execution is attempted regardless.}
+
+\item{epsabs, epsrel, limit}{Optional arguments used in numerical integration.  In multiple integration,
+these are passed to all inner integrations as well.  See \dQuote{Details}
+for caveat in multiple integration.}
 }
 \value{
 A \code{\link[=new_qfrm]{qfrm}} object, as in \code{\link{qfrm}()} functions.
@@ -268,24 +282,25 @@ special form:
 the following \dQuote{internal} functions for actual calculation,
 as appropriate.
 
-\code{qfmrm_ApBIqr_int()}: For \eqn{\mathbf{D} = \mathbf{I}_n}{D = I_n} and
-positive-integral \eqn{p}
+\code{qfmrm_ApBIqr_int()}: Series method for
+\eqn{\mathbf{D} = \mathbf{I}_n}{D = I_n} and positive-integral \eqn{p}
 
-\code{qfmrm_ApBIqr_npi()}: For \eqn{\mathbf{D} = \mathbf{I}_n}{D = I_n} and
-non-integral \eqn{p}
+\code{qfmrm_ApBIqr_npi()}: Series method for
+\eqn{\mathbf{D} = \mathbf{I}_n}{D = I_n} and non-integral \eqn{p}
 
-\code{qfmrm_IpBDqr_gen()}: For \eqn{\mathbf{A} = \mathbf{I}_n}{A = I_n}
+\code{qfmrm_IpBDqr_gen()}: Series method for
+\eqn{\mathbf{A} = \mathbf{I}_n}{A = I_n}
 
-\code{qfmrm_ApBDqr_int()}: For general \eqn{\mathbf{A}}{A},
+\code{qfmrm_ApBDqr_int()}: Series method for general \eqn{\mathbf{A}}{A},
 \eqn{\mathbf{B}}{B}, and \eqn{\mathbf{D}}{D}, and positive-integral \eqn{p}
 
-\code{qfmrm_ApBDqr_npi()}: For general \eqn{\mathbf{A}}{A},
+\code{qfmrm_ApBDqr_npi()}: Series method for general \eqn{\mathbf{A}}{A},
 \eqn{\mathbf{B}}{B}, and \eqn{\mathbf{D}}{D}, and non-integral \eqn{p}
 
-\code{qfmrm_integ_int()}: For general \eqn{\mathbf{A}}{A},
+\code{qfmrm_integ_int()}: Integration method for general \eqn{\mathbf{A}}{A},
 \eqn{\mathbf{B}}{B}, and \eqn{\mathbf{D}}{D}, and positive-integral \eqn{p}.
 
-\code{qfmrm_integ_npi()}: For general \eqn{\mathbf{A}}{A},
+\code{qfmrm_integ_npi()}: Integration method for general \eqn{\mathbf{A}}{A},
 \eqn{\mathbf{B}}{B}, and \eqn{\mathbf{D}}{D}, and non-integral \eqn{p}.
 }
 \details{
@@ -323,6 +338,10 @@ from numerical overflow and underflow (see \dQuote{Scaling} in
 \code{\link{d1_i}} and \dQuote{Details} in \code{\link{qfrm}}).  To avoid
 this, \code{cpp_method = "long_double"} or \code{"coef_wise"} options can be
 used (see \dQuote{Details} in \code{\link{qfrm}}).
+
+Both \code{qfmrm_integ_int()} and \code{qfmrm_integ_npi()} involve multiple
+numerical integration, thus exact error bounds are unavailable.  See
+\dQuote{Details} of \code{\link{qfrm}()} for more details.
 }
 \examples{
 ## Some symmetric matrices and parameters
