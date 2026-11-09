@@ -119,7 +119,7 @@ qfrm_integ_npi(
   q = p,
   mu = rep.int(0, n),
   integ_method = c("univariate", "cubature"),
-  error_bound = FALSE,
+  error_bound = integ_method == "cubature",
   use_cpp = TRUE,
   stop_on_error = TRUE,
   tol_zero = .Machine$double.eps * 100,

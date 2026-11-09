@@ -1958,7 +1958,7 @@ qfrm_integ_int <- function(A, B, p = 1, q = p, mu = rep.int(0, n),
 #'
 qfrm_integ_npi <- function(A, B, p = 0.5, q = p, mu = rep.int(0, n),
                            integ_method = c("univariate", "cubature"),
-                           error_bound = FALSE,
+                           error_bound = integ_method == "cubature",
                            use_cpp = TRUE, stop_on_error = TRUE,
                            tol_zero = .Machine$double.eps * 100,
                            tol_sing = tol_zero,
@@ -2120,10 +2120,10 @@ qfrm_integ_npi <- function(A, B, p = 0.5, q = p, mu = rep.int(0, n),
         abserr <- ans$abs.error * const
     }
     if (!error_bound) {
-        abserr <- NA_real_
+        abserr <- if (integ_method == "cubature") NULL else NA_real_
     }
     new_qfrm(statistic = value, error_bound = abserr, twosided = TRUE,
-             outer_only = TRUE)
+             outer_only = integ_method != "cubature")
 }
 
 
@@ -3261,7 +3261,7 @@ qfmrm_ApBDqr_npi <- function(A, B, D, p = 1, q = 1, r = 1,
 #'
 qfmrm_integ_int <- function(A, B, D, p = 1, q = 1, r = 1, mu = rep.int(0, n),
                             integ_method = c("univariate", "cubature"),
-                            error_bound = FALSE,
+                            error_bound = integ_method == "cubature",
                             use_cpp = TRUE, stop_on_error = TRUE,
                             tol_zero = .Machine$double.eps * 100,
                             tol_sing = tol_zero,
@@ -3499,10 +3499,10 @@ qfmrm_integ_int <- function(A, B, D, p = 1, q = 1, r = 1, mu = rep.int(0, n),
         abserr <- ans$abs.error * const
     }
     if (!error_bound) {
-        abserr <- NA_real_
+        abserr <- if (integ_method == "cubature") NULL else NA_real_
     }
     new_qfrm(statistic = value, error_bound = abserr, twosided = TRUE,
-             outer_only = TRUE)
+             outer_only = integ_method != "cubature")
 }
 
 ##### qfmrm_integ_npi #####
@@ -3518,7 +3518,7 @@ qfmrm_integ_int <- function(A, B, D, p = 1, q = 1, r = 1, mu = rep.int(0, n),
 qfmrm_integ_npi <- function(A, B, D, p = 0.5, q = 0.5, r = 0.5,
                             mu = rep.int(0, n),
                             integ_method = c("univariate", "cubature"),
-                            error_bound = FALSE,
+                            error_bound = integ_method == "cubature",
                             use_cpp = TRUE, stop_on_error = TRUE,
                             tol_zero = .Machine$double.eps * 100,
                             tol_sing = tol_zero,
@@ -3786,8 +3786,8 @@ qfmrm_integ_npi <- function(A, B, D, p = 0.5, q = 0.5, r = 0.5,
         abserr <- ans$abs.error * const
     }
     if (!error_bound) {
-        abserr <- NA_real_
+        abserr <- if (integ_method == "cubature") NULL else NA_real_
     }
     new_qfrm(statistic = value, error_bound = abserr, twosided = TRUE,
-             outer_only = TRUE)
+             outer_only = integ_method != "cubature")
 }
