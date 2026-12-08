@@ -226,22 +226,19 @@ print.qfrm <- function(x, digits = getOption("digits"),
     exact <- isTRUE(attr(errorb, "exact"))
     twosided <- isTRUE(attr(errorb, "twosided"))
     terms_gt1 <- length(x$terms) > 1
-    cat("\n")
-    cat(strwrap("Moment of ratio of quadratic forms", prefix = "\t"),
-        sep = "\n")
-    cat("\n")
     out <- character()
     if (!is.null(stat)) {
-        out <- c(out, paste("Moment =", format(stat, digits = max(1L, digits))))
+        out <- c(out, format(stat, digits = max(1L, digits)))
     }
     # Is errorb all NA? (NaN should be excluded as it returns TRUE for is.na())
     all_na_errorb <- xor(all(is.na(errorb)), all(is.nan(errorb)))
     if (length(errorb) > 0 && !all_na_errorb && !exact) {
         out <- c(out,
-                 paste("Error =", format(errorb, digits = max(1L, digits)),
+                 paste(" with error bound = ",
+                       format(errorb, digits = max(1L, digits)),
                        if (twosided) " (two-sided)" else " (one-sided)"))
     }
-    cat(strwrap(paste(out, collapse = ", ")), sep = "\n")
+    cat(strwrap(paste(out, collapse = " ")), sep = "\n")
     if (exact) {
         cat("This value is exact\n")
     } else if (length(errorb) > 0 && all_na_errorb) {
@@ -255,8 +252,8 @@ print.qfrm <- function(x, digits = getOption("digits"),
         } else {
             ra <- sort(c(stat, stat + errorb))
         }
-        cat("Possible range:\n ",
-            paste(format(ra, digits = digits + 2L), collapse = " "), "\n",
+        cat("Possible range: ",
+            paste(format(ra, digits = digits), collapse = " "), "\n",
             sep = "")
     }
     if (isTRUE(attr(errorb, "singular")) && !all_na_errorb) {
@@ -275,7 +272,6 @@ print.qfrm <- function(x, digits = getOption("digits"),
         cat("Note: Numerical underflow encountered;",
             "result is likely inaccurate\n")
     }
-    cat("\n")
     invisible(x)
 }
 
@@ -335,13 +331,8 @@ print.qfpm <- function(x, digits = getOption("digits"), ...) {
     stat <- x$statistic
     errorb <- x$error_bound
     exact <- isTRUE(attr(errorb, "exact"))
-    cat("\n")
-    cat(strwrap("Moment of (product of) quadratic form(s)", prefix = "\t"),
-        sep = "\n")
-    cat("\n")
-    out <- paste("Moment =", format(stat, digits = max(1L, digits)))
+    out <- format(stat, digits = max(1L, digits))
     cat(strwrap(paste(out, collapse = ", ")), sep = "\n")
     if (exact) cat("This value is exact\n")
-    cat("\n")
     invisible(x)
 }

@@ -100,10 +100,7 @@ B <- diag(sqrt(nv:1))
 
 ## Expectation of (x^T A x)^2 / (x^T x)^2 where x ~ N(0, I)
 qfrm(A, p = 2)
-#> 
-#>  Moment of ratio of quadratic forms
-#> 
-#> Moment = 6.666667
+#> 6.666667
 #> This value is exact
 
 ## Compare with Monte Carlo mean
@@ -112,12 +109,8 @@ mean(rqfr(1000, A = A, p = 2))
 
 ## Expectation of (x^T A x)^1/2 / (x^T x)^1/2
 (mom_A0.5 <- qfrm(A, p = 1/2))
-#> 
-#>  Moment of ratio of quadratic forms
-#> 
-#> Moment = 1.567224, Error = -6.335806e-19 (one-sided)
-#> Possible range:
-#>  1.56722381 1.56722381
+#> 1.567224 with error bound = -6.335806e-19 (one-sided)
+#> Possible range: 1.567224 1.567224
 
 ## Monte Carlo mean
 mean(rqfr(1000, A = A, p = 1/2))
@@ -126,36 +119,29 @@ mean(rqfr(1000, A = A, p = 1/2))
 plot(mom_A0.5)
 ```
 
-<img src="man/figures/README-examples-1.png" width="100%" />
+<img src="man/figures/README-examples-1.png" alt="" width="100%" />
 
 ``` r
 
 ## Expectation of (x^T x) / (x^T A^-1 x)
 ##   = "average conditional evolvability"
 (avr_cevoA <- qfrm(diag(nv), solve(A)))
-#> 
-#>  Moment of ratio of quadratic forms
-#> 
-#> Moment = 2.11678, Error = 2.768619e-15 (one-sided)
-#> Possible range:
-#>  2.11677962 2.11677962
+#> 2.11678 with error bound = 2.775558e-15 (one-sided)
+#> Possible range: 2.11678 2.11678
 
 mean(rqfr(1000, A = diag(nv), B = solve(A), p = 1))
 #> [1] 2.071851
 plot(avr_cevoA)
 ```
 
-<img src="man/figures/README-examples-2.png" width="100%" />
+<img src="man/figures/README-examples-2.png" alt="" width="100%" />
 
 ``` r
 
 ## Expectation of (x^T x)^2 / (x^T A x) (x^T A^-1 x)
 ##   = "average autonomy"
 (avr_autoA <- qfmrm(diag(nv), A, solve(A), p = 2, q = 1, r = 1))
-#> 
-#>  Moment of ratio of quadratic forms
-#> 
-#> Moment = 0.8416553
+#> 0.8416553
 #> Error bound unavailable; recommended to inspect plot() of this object
 
 mean(rqfmr(1000, A = diag(nv), B = A, D = solve(A), p = 2, q = 1, r = 1))
@@ -163,7 +149,7 @@ mean(rqfmr(1000, A = diag(nv), B = A, D = solve(A), p = 2, q = 1, r = 1))
 plot(avr_autoA)
 ```
 
-<img src="man/figures/README-examples-3.png" width="100%" />
+<img src="man/figures/README-examples-3.png" alt="" width="100%" />
 
 ``` r
 
@@ -173,10 +159,7 @@ plot(avr_autoA)
 ## while this is essentially an analytic solution (with slight truncation error)
 (avr_rcorA <- qfmrm(crossprod(A, B), crossprod(A), crossprod(B),
                     p = 1, q = 1/2, r = 1/2))
-#> 
-#>  Moment of ratio of quadratic forms
-#> 
-#> Moment = 0.8462192
+#> 0.8462192
 #> Error bound unavailable; recommended to inspect plot() of this object
 
 mean(rqfmr(1000, A = crossprod(A, B), B = crossprod(A), D = crossprod(B),
@@ -185,7 +168,7 @@ mean(rqfmr(1000, A = crossprod(A, B), B = crossprod(A), D = crossprod(B),
 plot(avr_rcorA)
 ```
 
-<img src="man/figures/README-examples-4.png" width="100%" />
+<img src="man/figures/README-examples-4.png" alt="" width="100%" />
 
 ``` r
 
@@ -196,16 +179,12 @@ mu <- 1:nv / nv
 Sigma <- diag(runif(nv) * 3)
 (mom_A2B3 <- qfrm(A, B, p = 2, q = 3, mu = mu, Sigma = Sigma,
                   m = 500, use_cpp = TRUE))
-#> 
-#>  Moment of ratio of quadratic forms
-#> 
-#> Moment = 0.510947, Error = 0 (two-sided)
-#> Possible range:
-#>  0.510946975 0.510946975
+#> 0.510947 with error bound = 0 (two-sided)
+#> Possible range: 0.510947 0.510947
 plot(mom_A2B3)
 ```
 
-<img src="man/figures/README-examples-5.png" width="100%" />
+<img src="man/figures/README-examples-5.png" alt="" width="100%" />
 
 ### Distributions
 
@@ -257,7 +236,7 @@ legend("topleft", legend = c("central", "noncentral"),
        col = c("royalblue4", "tomato"), lty = 1:2)
 ```
 
-<img src="man/figures/README-examples_distr-1.png" width="100%" />
+<img src="man/figures/README-examples_distr-1.png" alt="" width="100%" />
 
 ``` r
 
@@ -276,7 +255,7 @@ legend("topright", legend = c("central", "noncentral"),
        col = c("royalblue4", "tomato"), lty = 1:2)
 ```
 
-<img src="man/figures/README-examples_distr-2.png" width="100%" />
+<img src="man/figures/README-examples_distr-2.png" alt="" width="100%" />
 
 ## Copyright notice
 
