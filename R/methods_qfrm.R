@@ -31,13 +31,17 @@
 #' and \code{c(qfpm, qfrm)}, respectively.  These classes are defined for
 #' the \code{print} and \code{plot} methods.
 #'
-#' The return object is a list of 4 elements which are intended to be:
+#' The return object is a list of the following elements:
 #' \describe{
-#'   \item{\code{$statistic}}{evaluation result (\code{sum(terms)})}
+#'   \item{\code{$statistic}}{evaluation result; \code{sum(terms)}}
 #'   \item{\code{$terms}}{vector of \eqn{0}th to \eqn{m}th order terms}
 #'   \item{\code{$error_bound}}{error bound of \code{statistic}}
 #'   \item{\code{$seq_error}}{vector of error bounds corresponding to
-#'                              partial sums (\code{cumsum(terms)})}
+#'                              partial sums; \code{cumsum(terms)}}
+#'   \item{\code{$range}}{possible range of moment; if \code{twosided == TRUE},
+#'                        \code{c(statistic - error_bound,
+#'                                statistic + error_bound)}, otherwise
+#'                        \code{sort(c(statistic, statistic + error_bound))}}
 #' }
 #' When the result is exact, \code{$terms} can be of length 1 and equal to
 #' \code{$statistic}.  This is always the case for the \code{qfpm} class.
@@ -89,6 +93,15 @@ new_qfrm <- function(statistic, error_bound = NULL,
             seq_error <- NULL
         }
     }
+    if (!(is.null(error_bound) || is.na(error_bound))) {
+        if (isTRUE(twosided)) {
+            ra <- sort(c(statistic - error_bound, statistic + error_bound))
+        } else {
+            ra <- sort(c(statistic, statistic + error_bound))
+        }
+    } else {
+        ra <- NULL
+    }
     if (isTRUE(exact)) {
         if (!is.null(error_bound)) attr(error_bound, "exact") <- TRUE
         if (!is.null(seq_error)) attr(seq_error, "exact") <- TRUE
@@ -114,7 +127,7 @@ new_qfrm <- function(statistic, error_bound = NULL,
         if (!is.null(seq_error)) attr(seq_error, "outer_only") <- TRUE
     }
     structure(list(statistic = statistic, error_bound = error_bound,
-                   terms = terms, seq_error = seq_error),
+                   range = ra, terms = terms, seq_error = seq_error),
               class = c(class, "qfrm"))
 }
 
@@ -220,9 +233,10 @@ NULL
 #' @exportS3Method
 #'
 print.qfrm <- function(x, digits = getOption("digits"),
-                       show_range = !is.null(x$error_bound), ...) {
+                       show_range = !is.null(x$range), ...) {
     stat <- x$statistic
     errorb <- x$error_bound
+    ra <- x$range
     exact <- isTRUE(attr(errorb, "exact"))
     twosided <- isTRUE(attr(errorb, "twosided"))
     terms_gt1 <- length(x$terms) > 1
@@ -246,12 +260,7 @@ print.qfrm <- function(x, digits = getOption("digits"),
             if (terms_gt1) "; recommended to inspect plot() of this object",
             "\n",
             sep = "")
-    } else if (show_range) {
-        if (twosided) {
-            ra <- sort(c(stat - errorb, stat + errorb))
-        } else {
-            ra <- sort(c(stat, stat + errorb))
-        }
+    } else if (show_range && !is.null(ra)) {
         cat("Possible range: ",
             paste(format(ra, digits = digits), collapse = " "), "\n",
             sep = "")

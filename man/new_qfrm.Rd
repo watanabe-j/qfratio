@@ -48,13 +48,17 @@ obtained as \code{seq_error[length(seq_error)]}.}
 and \code{c(qfpm, qfrm)}, respectively.  These classes are defined for
 the \code{print} and \code{plot} methods.
 
-The return object is a list of 4 elements which are intended to be:
+The return object is a list of the following elements:
 \describe{
-\item{\code{$statistic}}{evaluation result (\code{sum(terms)})}
+\item{\code{$statistic}}{evaluation result; \code{sum(terms)}}
 \item{\code{$terms}}{vector of \eqn{0}th to \eqn{m}th order terms}
 \item{\code{$error_bound}}{error bound of \code{statistic}}
 \item{\code{$seq_error}}{vector of error bounds corresponding to
-partial sums (\code{cumsum(terms)})}
+partial sums; \code{cumsum(terms)}}
+\item{\code{$range}}{possible range of moment; if \code{twosided == TRUE},
+\code{c(statistic - error_bound,
+                               statistic + error_bound)}, otherwise
+\code{sort(c(statistic, statistic + error_bound))}}
 }
 When the result is exact, \code{$terms} can be of length 1 and equal to
 \code{$statistic}.  This is always the case for the \code{qfpm} class.

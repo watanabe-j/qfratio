@@ -231,7 +231,13 @@ as \code{statistic} in case of non-series evaluation}
 \item{\code{$error_bound}}{error bound of \code{statistic}}
 \item{\code{$seq_error}}{vector of error bounds corresponding to
 partial sums (\code{cumsum(terms)})}
+\item{\code{$range}}{possible range of moment}
 }
+\code{error_bound} can be one- or two-sided.  In case of one-sided bound,
+the exact value is between \eqn{x} and \eqn{x + \delta}, with \eqn{x} being
+\code{statistic} and \eqn{\delta} being \code{error_bound} (which can be
+negative in this case).  In case of two-sided bound, it should be between
+\eqn{x - \delta} and \eqn{x + \delta}.
 }
 \description{
 \code{qfrm()} is a front-end function to obtain the (compound) moment

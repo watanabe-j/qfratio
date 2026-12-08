@@ -7,12 +7,7 @@
 \alias{methods.qfrm}
 \title{Methods for qfrm and qfpm objects}
 \usage{
-\method{print}{qfrm}(
-  x,
-  digits = getOption("digits"),
-  show_range = !is.null(x$error_bound),
-  ...
-)
+\method{print}{qfrm}(x, digits = getOption("digits"), show_range = !is.null(x$range), ...)
 
 \method{print}{qfpm}(x, digits = getOption("digits"), ...)
 
