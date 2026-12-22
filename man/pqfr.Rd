@@ -134,7 +134,7 @@ the identity matrix, etc.}
 eigenvalues smaller than this are considered zero.}
 
 \item{...}{Additional arguments passed to
-\link[qfratio:pqfr_int]{internal function} (in case of \code{dqfr()} or
+\link[qfratio:pqfr_internal]{internal function} (in case of \code{dqfr()} or
 \code{pqfr()}), \code{pqfr()} (in case of \code{qqfr()}), or
 \code{\link{qfrm}()} (in case of \code{mqfr()})}
 
@@ -146,7 +146,7 @@ numerical integration, or root finding.  If
 \item{epsabs_q, maxiter_q}{Optional arguments passed to \code{\link[stats]{uniroot}()} used for
 root-finding for quantiles.  Minor point: similar arguments exist for
 some internal functions of \code{pqfr()}, with the suffix \code{_p} (see
-\code{\link{pqfr_int}}).  When using those in \code{qqfr()} (via
+\code{\link{pqfr_internal}}).  When using those in \code{qqfr()} (via
 \code{...}), they must be specified with their full argument names
 to avoid partial matching with these arguments for \code{qqfr()}.}
 }
@@ -180,7 +180,7 @@ These functions are (pseudo-)vectorized
 with respect to \code{quantile}, \code{probability}, or, in case of
 \code{mqfr()}, \code{power}.  The
 actual calculations are done by one of the
-\link[=pqfr_int]{internal functions} (in case of \code{dqfr()} and
+\link[=pqfr_internal]{internal functions} (in case of \code{dqfr()} and
 \code{pqfr()}) or \code{\link{qfrm}()} (\code{mqfr()}).
 
 \code{qqfr()} is based on numerical root-finding with \code{pqfr()} using
@@ -320,7 +320,7 @@ variables.
 \seealso{
 \code{\link{rqfr}}, a Monte Carlo random number generator
 
-\code{\link{pqfr_int}}, internal functions for additional arguments
+\code{\link{pqfr_internal}}, internal functions for additional arguments
 
 \code{\link{qfrm}} for details of moment evaluation
 

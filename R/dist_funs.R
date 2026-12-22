@@ -14,7 +14,7 @@
 #' with respect to \code{quantile}, \code{probability}, or, in case of
 #' \code{mqfr()}, \code{power}.  The
 #' actual calculations are done by one of the
-#' \link[=pqfr_int]{internal functions} (in case of \code{dqfr()} and
+#' \link[=pqfr_internal]{internal functions} (in case of \code{dqfr()} and
 #' \code{pqfr()}) or \code{\link{qfrm}()} (\code{mqfr()}).
 #'
 #' \code{qqfr()} is based on numerical root-finding with \code{pqfr()} using
@@ -114,12 +114,12 @@
 #'   Optional arguments passed to \code{\link[stats]{uniroot}()} used for
 #'   root-finding for quantiles.  Minor point: similar arguments exist for
 #'   some internal functions of \code{pqfr()}, with the suffix \code{_p} (see
-#'   \code{\link{pqfr_int}}).  When using those in \code{qqfr()} (via
+#'   \code{\link{pqfr_internal}}).  When using those in \code{qqfr()} (via
 #'   \code{...}), they must be specified with their full argument names
 #'   to avoid partial matching with these arguments for \code{qqfr()}.
 #' @param ...
 #'   Additional arguments passed to
-#'   \link[qfratio:pqfr_int]{internal function} (in case of \code{dqfr()} or
+#'   \link[qfratio:pqfr_internal]{internal function} (in case of \code{dqfr()} or
 #'   \code{pqfr()}), \code{pqfr()} (in case of \code{qqfr()}), or
 #'   \code{\link{qfrm}()} (in case of \code{mqfr()})
 #'
@@ -186,7 +186,7 @@
 #'
 #' @seealso \code{\link{rqfr}}, a Monte Carlo random number generator
 #'
-#' \code{\link{pqfr_int}}, internal functions for additional arguments
+#' \code{\link{pqfr_internal}}, internal functions for additional arguments
 #'
 #' \code{\link{qfrm}} for details of moment evaluation
 #'
@@ -249,7 +249,7 @@
 #'
 NULL
 
-##### pqfr_int #####
+##### pqfr_internal #####
 #' Internal functions for probability distribution
 #'
 #' These functions are called internally in \code{\link{dqfr}()} and
@@ -359,7 +359,7 @@ NULL
 #'
 #' @seealso \code{vignette("qfratio_distr")} for implementation details
 #'
-#' @name pqfr_int
+#' @name pqfr_internal
 #'
 #' @order 1
 #'
@@ -554,7 +554,7 @@ pqfr <- function(quantile, A, B, power = 1, mu = rep.int(0, n), Sigma = diag(n),
 #' \code{pqfr_A1B1()}: internal for \code{pqfr()},
 #' exact series expression of Forchini (2002, 2005).
 #'
-#' @rdname pqfr_int
+#' @rdname pqfr_internal
 #' @order 7
 #'
 pqfr_A1B1 <- function(quantile, A, B, m_ser = 100L,
@@ -755,7 +755,7 @@ pqfr_A1B1 <- function(quantile, A, B, m_ser = 100L,
 #' \code{pqfr_imhof()}: internal for \code{pqfr()},
 #' exact numerical inversion algorithm of Imhof (1961).
 #'
-#' @rdname pqfr_int
+#' @rdname pqfr_internal
 #' @order 5
 #'
 pqfr_imhof <- function(quantile, A, B, mu = rep.int(0, n),
@@ -829,7 +829,7 @@ pqfr_imhof <- function(quantile, A, B, mu = rep.int(0, n),
 #' exact numerical inversion algorithm of Davies (1973, 1980).
 #' This is **experimental** and may be removed in the future.
 #'
-#' @rdname pqfr_int
+#' @rdname pqfr_internal
 #' @order 6
 #'
 pqfr_davies <- function(quantile, A, B, mu = rep.int(0, n),
@@ -887,7 +887,7 @@ pqfr_davies <- function(quantile, A, B, mu = rep.int(0, n),
 #' \code{pqfr_butler()}: internal for \code{pqfr()},
 #' saddlepoint approximation of Butler & Paolella (2007, 2008).
 #'
-#' @rdname pqfr_int
+#' @rdname pqfr_internal
 #' @order 8
 #'
 pqfr_butler <- function(quantile, A, B, mu = rep.int(0, n),
@@ -1189,7 +1189,7 @@ dqfr <- function(quantile, A, B, power = 1, mu = rep.int(0, n), Sigma = diag(n),
 #' the simple case where \eqn{\mathbf{B} = \mathbf{I}_n}{B = I_n} and
 #' \eqn{\bm{\mu} = \mathbf{0}_n}{\mu = 0_n}.
 #'
-#' @rdname pqfr_int
+#' @rdname pqfr_internal
 #' @order 3
 #'
 dqfr_A1I1 <- function(quantile, LA, m_ser = 100L,
@@ -1320,7 +1320,7 @@ dqfr_A1I1 <- function(quantile, LA, m_ser = 100L,
 #' \code{dqfr_broda()}: internal for \code{dqfr()},
 #' exact numerical inversion algorithm of Broda & Paolella (2009).
 #'
-#' @rdname pqfr_int
+#' @rdname pqfr_internal
 #' @order 2
 #'
 dqfr_broda <- function(quantile, A, B, mu = rep.int(0, n),
@@ -1403,7 +1403,7 @@ dqfr_broda <- function(quantile, A, B, mu = rep.int(0, n),
 #' \code{dqfr_butler()}: internal for \code{dqfr()},
 #' saddlepoint approximation of Butler & Paolella (2007, 2008).
 #'
-#' @rdname pqfr_int
+#' @rdname pqfr_internal
 #' @order 4
 #'
 dqfr_butler <- function(quantile, A, B, mu = rep.int(0, n),
