@@ -44,7 +44,7 @@ automatically symmetrized.}
 \item{p, q, r}{Exponents for \eqn{\mathbf{A}}{A}, \eqn{\mathbf{B}}{B}, and
 \eqn{\mathbf{D}}{D}, respectively.  Should be length-one numeric.  In
 \code{qfrm()}, when only one is provided, the other is set to the same
-value.  In \code{\qfmrm()}, by default, \code{q} equals \code{p/2}
+value.  In \code{qfmrm()}, by default, \code{q} equals \code{p/2}
 and \code{r} equals \code{q}.  If unsure, specify all explicitly.}
 
 \item{m}{Order of polynomials at which the series expression is truncated.  \eqn{M}
