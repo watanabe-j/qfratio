@@ -1,31 +1,38 @@
 ##### qfrm #####
 #' Moment of ratio of quadratic forms in normal variables
 #'
-#' \code{qfrm()} is a front-end function to obtain the (compound) moment
-#' of a ratio of quadratic forms in normal variables, i.e.,
+#' \code{qfrm()} evaluates the (compound) moment of a simple ratio of
+#' quadratic forms in normal variables, i.e.,
 #' \eqn{ \mathrm{E} \left(
 #'   \frac{(\mathbf{x^\mathit{T} A x})^p }{(\mathbf{x^\mathit{T} B x})^q}
 #'   \right) }{E( (x^T A x)^p / (x^T B x)^q )}, where
 #' \eqn{\mathbf{x} \sim N_n(\bm{\mu}, \mathbf{\Sigma})}{x ~
-#'      N_n(\mu, \Sigma)}.  Internally, \code{qfrm()} calls one of
-#' the following functions which does the actual calculation, depending on
-#' \eqn{\mathbf{A}}{A}, \eqn{\mathbf{B}}{B}, and \eqn{p}.  Usually
-#' the best one is automatically selected.
+#'      N_n(\mu, \Sigma)}.
 #'
-#' These functions by default use infinite series expressions based on the joint
-#' moment-generating function (with the top-order zonal/invariant polynomials)
-#' (see Smith 1989, Hillier et al. 2009, 2014; Bao and Kan 2013), and the
+#' Internally, these functions call one of the
+#' \link[=qfrm_internal]{internal functions} depending on \code{method},
+#' whether argument matrices being identity, and whether \eqn{p} being
+#' integer or not.
+#'
+#' By default (\code{method = "series"}), the functions use infinite series
+#' expressions based on the joint moment-generating function (with the
+#' top-order zonal/invariant polynomials; Smith 1989, Hillier et al. 2009, 2014;
+#' Bao and Kan 2013), and the
 #' results are typically partial (truncated) sums from these infinite series,
 #' which necessarily involve truncation errors.  (An exception is when
-#' \eqn{\mathbf{B} = \mathbf{I}_n}{B = I_n} and \eqn{p} is
-#' a positive integer, the case handled by \code{qfrm_ApIq_int()}.)
+#' \code{qfrm()} is used with \eqn{\mathbf{B} = \mathbf{I}_n}{B = I_n} and
+#' \eqn{p} is a positive integer.)  The order of evaluation is specified by
+#' the argument \code{m}; larger \code{m} yields more accuracy at the cost
+#' of computational memory and time.
 #'
-#' The returned value is a list consisting of the truncated sequence
-#' up to the order specified by \code{m}, its sum,
+#' The returned value is a list consisting of the partial sum, the truncated
+#' sequence up to the order specified by \code{m},
 #' and error bounds corresponding to these (see \dQuote{Values}).  The
-#' \code{print} method only displays the terminal partial sum and its
-#' error bound (when available).  Use \code{plot()} for visual inspection,
-#' or the ordinary list element access as required.
+#' \code{print} method only displays the partial sum and its
+#' error bound (when available).  Use \code{plot()} for visual inspection of
+#' the series.  For accessing the results, use the ordinary list element access
+#' (or \code{\link{mqfr}()} which only returns the partial sum in a simple
+#' case).
 #'
 #' Alternatively, with \code{method = "integration"}, the integral expressions
 #' of Bao and Kan (2013, section 3) are evaluated with numerical integration
@@ -33,31 +40,26 @@
 #' \proglang{gsl}.  The computation is typically slow but can be useful when
 #' the series evaluation is too slow to converge.
 #'
-#' In most cases, \code{p} and \code{q} must be nonnegative
-#' (in addition, \code{p} must be an integer in
-#' \code{qfrm_ApIq_int()} and \code{qfrm_ApBq_int()} when used directly),
-#' and an error is thrown otherwise.  The only exception is
-#' \code{qfrm_ApIq_npi()} which accepts negative exponents to accommodate
-#' \eqn{\frac{(\mathbf{x^\mathit{T} x})^q }{(\mathbf{x^\mathit{T} A x})^p}
-#'      }{(x^T x)^q / (x^T A x)^p }.  Even in the latter case,
-#' the exponents must have the same sign.  (Technically, not all of
-#' these conditions are necessary for the mathematical
-#' results to hold, but they are enforced for simplicity).
+#' \code{p} \code{q}, and \code{r} must be nonnegative, and an error is thrown
+#' otherwise.  (Technically, this condition is not always necessary for the
+#' mathematical results to hold, but it is enforced to avoid unexpected
+#' behaviors.)
 #'
-#' When \code{error_bound = TRUE} (default), \code{qfrm_ApBq_int()} evaluates
-#' a truncation error bound following Hillier et al. (2009: theorem 6) or
-#' Hillier et al. (2014: theorem 7) (for zero and nonzero means,
-#' respectively).  \code{qfrm_ApIq_npi()} implements similar error bounds.  No
-#' error bound is known for \code{qfrm_ApBq_npi()} to the
-#' author's knowledge.
+#' When \code{B} is identity or missing in \code{qfmrm()}, this and its
+#' exponent \code{q} will be swapped with \code{D} and \code{r}, respectively,
+#' before an internal function is called.
 #'
-#' For situations when the error bound is unavailable, a *very rough* check of
-#' numerical convergence is also conducted; a warning is thrown if
-#' the magnitude of the last term does not look small enough.  By default,
-#' its relative magnitude to the sum is compared with
-#' the tolerance controlled by \code{tol_conv}, whose default is
-#' \code{.Machine$double.eps^(1/4)} (= ~\code{1.2e-04})
-#' (see \code{check_convergence}).
+#' The argument \code{simplify_ratio} is to handle certain (trivial) conditions
+#' where the problem/evaluation can be simplified.  **1**) \code{qfrm()}
+#' simplifies the problem when \code{A == B} or the problem is univariate, by
+#' cancelling the exponents and modifying the argument matrices, so that
+#' exact evaluation is possible.  Specifically, \code{p} is set as the smallest
+#' nonnegative integer that ensures \code{q} to be non-negative.  **2**)
+#' \code{qfmrm()} simplifies the multiple ratio into a simple ratio when
+#' possible, e.g., when any pair of argument matrices are equal to each other
+#' or an exponent is \code{0}.
+#'
+#' ## Covariance in \eqn{\mathbf{x}}{x}
 #'
 #' When \code{Sigma} is provided, the quadratic forms are transformed into
 #' a canonical form; that is, using the decomposition
@@ -66,13 +68,13 @@
 #' \eqn{\mathbf{\Sigma}}{\Sigma},
 #' \eqn{\mathbf{A}_\mathrm{new} = \mathbf{K^\mathit{T} A K}}{A_new = K^T A K},
 #' \eqn{\mathbf{B}_\mathrm{new} = \mathbf{K^\mathit{T} B K}}{B_new = K^T B K},
+#' (\eqn{\mathbf{D}_\mathrm{new} = \mathbf{K^\mathit{T} D K}}{D_new = K^T D K},)
 #' and \eqn{\mathbf{x}_\mathrm{new} = \mathbf{K}^{-} \mathbf{x}
 #'          \sim N_m(\mathbf{K}^{-} \bm{\mu}, \mathbf{I}_m)
-#'          }{x_new = K^- x ~ N_m(K^- \mu, I_m)}.  \code{qfrm()} handles this
-#' by transforming \code{A}, \code{B}, and \code{mu} and calling itself
-#' recursively with these new arguments.  Note that the \dQuote{internal}
-#' functions do not accommodate \code{Sigma} (the error for unused arguments
-#' will happen).  For singular \eqn{\mathbf{\Sigma}}{\Sigma}, one of the
+#'          }{x_new = K^- x ~ N_m(K^- \mu, I_m)}.  The functions handle this
+#' by transforming \code{A}, \code{B}, (\code{D},) and \code{mu} and calling
+#' themselves recursively with these new arguments.  For singular
+#' \eqn{\mathbf{\Sigma}}{\Sigma}, one of the
 #' following conditions must be met for the above transformation to be valid:
 #' **1**) \eqn{\bm{\mu}}{\mu} is in the range of \eqn{\mathbf{\Sigma}}{\Sigma};
 #' **2**) \eqn{\mathbf{A}}{A} and \eqn{\mathbf{B}}{B} are in the range of
@@ -81,74 +83,42 @@
 #'             }{A \mu = B \mu = 0_n}.  An error is thrown
 #' if none is met with a singular \code{Sigma}.
 #'
-#' The existence of the moment is assessed by the eigenstructures of
-#' \eqn{\mathbf{A}}{A} and \eqn{\mathbf{B}}{B}, \eqn{p}, and \eqn{q}, according
-#' to Bao and Kan (2013: proposition 1).  An error will result if the conditions
-#' are not met.
+#' ## Moment existence conditions
 #'
-#' Straightforward implementation of the original recursive algorithms can
-#' suffer from numerical overflow when the problem is large.  Internal
-#' functions (\code{\link{d1_i}}, \code{\link{d2_ij}}, \code{\link{d3_ijk}})
-#' are designed to avoid overflow by order-wise scaling.  However,
-#' when evaluation of multiple series is required
-#' (\code{qfrm_ApIq_npi()} with nonzero \code{mu} and \code{qfrm_ApBq_npi()}),
-#' the scaling occasionally yields underflow/diminishing of some terms to
-#' numerical \code{0}, causing inaccuracy.  A warning is
-#' thrown in this case.  (See also \dQuote{Scaling} in \code{\link{d1_i}}.)
-#' To avoid this problem, the \proglang{C++} versions of these functions have two
-#' workarounds, as controlled by \code{cpp_method}.  **1**)
-#' The \code{"long_double"} option uses the \code{long double} variable
-#' type instead of the regular \code{double}.  This is generally slow and
-#' most memory-inefficient.  **2**) The \code{"coef_wise"} option uses
-#' a coefficient-wise scaling algorithm with the \code{double}
-#' variable type.  This is generally robust against
-#' underflow issues.  Computational time varies a lot with conditions;
-#' generally only modestly slower than the \code{"double"} option, but can be
-#' the slowest in some extreme conditions.
+#' Simple ratio \code{qfrm()}: The existence of the moment is assessed by the
+#' eigenstructures of \eqn{\mathbf{A}}{A} and \eqn{\mathbf{B}}{B}, \eqn{p},
+#' and \eqn{q}, according to Bao and Kan (2013: proposition 1).  An error will
+#' be thrown if the conditions are not met.
 #'
-#' For the sake of completeness (only), the scaling parameters \eqn{\beta}
-#' (see the package vignette) can be modified via
-#' the arguments \code{alphaA} and \code{alphaB}.  These are the factors for
-#' the inverses of the largest eigenvalues of \eqn{\mathbf{A}}{A} and
-#' \eqn{\mathbf{B}}{B}, respectively, and must be between 0 and 2.  The
-#' default is 1, which should suffice for most purposes.  Values larger than 1
-#' often yield faster convergence, but are *not*
-#' recommended as the error bound will not strictly hold
-#' (see Hillier et al. 2009, 2014).
+#' Multiple ratio \code{qfmrm()}: The situation is more complicated.  The
+#' existence conditions for the moments of this multiple ratio can be reduced
+#' to those for a simple ratio, provided that one of the null spaces of
+#' \eqn{\mathbf{B}}{B} and \eqn{\mathbf{D}}{D} is a subspace of the other
+#' (including the case they are null).  The conditions of Bao and Kan
+#' (2013: proposition 1) can then be applied by replacing \eqn{q} and \eqn{m}
+#' there by \eqn{q + r} and
+#' \eqn{\min{( \mathrm{rank}(\mathbf{B}), \mathrm{rank}(\mathbf{D}) )}
+#'      }{min(rank B, rank D)},
+#' respectively (see also Smith 1989: p. 258 for
+#' nonsingular \eqn{\mathbf{B}}{B}, \eqn{\mathbf{D}}{D}).  An error is
+#' thrown if these conditions are not met in this case.  Otherwise
+#' (i.e., \eqn{\mathbf{B}}{B} and \eqn{\mathbf{D}}{D} are both
+#' singular and neither of their null spaces is a subspace of the other), it
+#' seems difficult to define general moment existence conditions.  A sufficient
+#' condition can be obtained by applying the same proposition with a new
+#' denominator matrix whose null space is union of those of \eqn{\mathbf{B}}{B}
+#' and \eqn{\mathbf{D}}{D} (Watanabe, 2023).  A warning is thrown if that
+#' condition is not met in this case.
 #'
-#' Numerical integration algorithms involve single (\code{qfrm_integ_int()})
-#' or multiple (\code{qfrm_integ_npi()}) integration.  Multiple integration
-#' involves many numerical interations inside, each of which comes with
-#' numerical errors.  But there is no simple way to evaluate the propagated
-#' errors in the final result.  Thus, by default, \code{qfrm_integ_npi()}
-#' returns \code{NA} as error bound.  Turn \code{error_bound = TRUE}
-#' to get the error bound of the outermost integral but remember that this
-#' will be too optimistic as an estimated error bound of the final result.
-#'
-#' ## Multithreading
-#' All these functions use \proglang{C++} versions to speed up computation
-#' by default.  Furthermore, some of the \proglang{C++} functions, in particular
-#' those using more than one matrix arguments, are parallelized with
-#' \proglang{OpenMP} (when available).  Use the argument \code{nthreads} to
-#' control the number of \proglang{OpenMP} threads.  By default
-#' (\code{nthreads = 0}), one-half of the processors detected with
-#' \code{omp_get_num_procs()} are used.  This is except when all the
-#' argument matrices share the same eigenvectors and hence the calculation
-#' only involves element-wise operations of eigenvalues.  In that case,
-#' the calculation is typically fast without
-#' parallelization, so \code{nthreads} is automatically set to \code{1}
-#' unless explicitly specified otherwise; the user can still specify
-#' a larger value or \code{0} for (typically marginal) speed gains in large
-#' problems.
-#'
-#' @param A,B
-#'   Numerator and denominator argument matrices, respectively, of quadratic
-#'   forms.  Should be square.  Will be automatically symmetrized.
-#' @param p,q
-#'   Exponents corresponding to \eqn{\mathbf{A}}{A} and \eqn{\mathbf{B}}{B},
-#'   respectively.  When only one is provided, the other is set to the same
-#'   value.  Should be length-one numeric (see \dQuote{Details} for further
-#'   conditions).
+#' @param A,B,D
+#'   Argument matrices of quadratic forms.  Should be square.  Will be
+#'   automatically symmetrized.
+#' @param p,q,r
+#'   Exponents for \eqn{\mathbf{A}}{A}, \eqn{\mathbf{B}}{B}, and
+#'   \eqn{\mathbf{D}}{D}, respectively.  Should be length-one numeric.  In
+#'   \code{qfrm()}, when only one is provided, the other is set to the same
+#'   value.  In \code{\qfmrm()}, by default, \code{q} equals \code{p/2}
+#'   and \code{r} equals \code{q}.  If unsure, specify all explicitly.
 #' @param m
 #'   Order of polynomials at which the series expression is truncated.  \eqn{M}
 #'   in Hillier et al. (2009, 2014).
@@ -157,8 +127,7 @@
 #'   vector.
 #' @param Sigma
 #'   Covariance matrix \eqn{\mathbf{\Sigma}}{\Sigma} of
-#'   \eqn{\mathbf{x}}{x}.  Default identity matrix.  Accommodated only by
-#'   the front-end \code{qfrm()}.  See \dQuote{Details}.
+#'   \eqn{\mathbf{x}}{x}.  Default identity matrix.  See \dQuote{Details}.
 #' @param method
 #'   Specifies whether the moment is evaluated with \code{"series"} (default)
 #'   or \code{"integration"}.  See \dQuote{Details}.
@@ -170,79 +139,19 @@
 #'   Tolerance with which matrix singularity and rank are determined.  The
 #'   eigenvalues smaller than this are considered zero.
 #' @param simplify_ratio
-#'   Optional logical: with this being \code{TRUE} (default) and if
-#'   \code{A == B} or the problem is univariate, \code{qfrm()} tries to
-#'   simplify the problem by cancelling the exponents and modifying the
-#'   argument matrices so that exact evaluation is possible.  Specifically,
-#'   \code{p} is set as the smallest nonnegative integer that ensures \code{q}
-#'   to be non-negative.
+#'   Optional logical: when \code{TRUE} (default), the functions try to
+#'   simplify the problem under certain conditions.  See \dQuote{Details}.
 #' @param ...
-#'   Additional arguments in the front-end \code{qfrm()} will be passed to
-#'   the appropriate \dQuote{internal} function.
-#' @param alphaA,alphaB
-#'   Factors for the scaling constants for \eqn{\mathbf{A}}{A} and
-#'   \eqn{\mathbf{B}}{B}, respectively.  See \dQuote{Details}.
-#' @param use_cpp
-#'   Logical to specify whether the calculation is done with \proglang{C++}
-#'   functions via \pkg{Rcpp}.  \code{TRUE} by default.
-#' @param exact_method
-#'   Logical to specify whether the exact method is used in
-#'   \code{qfrm_ApIq_int()} (see \dQuote{Details}).
-#' @param cpp_method
-#'   Method used in \proglang{C++} calculations to avoid numerical
-#'   overflow/underflow (see \dQuote{Details}).  Options:
-#'   \describe{
-#'     \item{\code{"double"}}{default; fastest but prone to underflow in
-#'           some conditions}
-#'     \item{\code{"long_double"}}{same algorithm but using the
-#'           \code{long double} variable type; robust but slow and
-#'           memory-inefficient}
-#'     \item{\code{"coef_wise"}}{coefficient-wise scaling algorithm;
-#'           most robust but variably slow}
-#'    }
-#' @param error_bound
-#'   Logical to specify whether an error bound is returned (if available).
-#' @param check_convergence
-#'   Specifies how numerical convergence is checked (see \dQuote{Details}).
-#'   Options:
-#'   \describe{
-#'     \item{\code{"relative"}}{default; magnitude of the last term of
-#'           the series relative to the sum is compared with \code{tol_conv}}
-#'     \item{\code{"strict_relative"} or \code{TRUE}}{same, but stricter than
-#'           default by setting \code{tol_conv = .Machine$double.eps}
-#'           (unless a smaller value is specified by the user)}
-#'     \item{\code{"absolute"}}{absolute magnitude of the last term is
-#'           compared with \code{tol_conv}}
-#'     \item{\code{"none"} or \code{FALSE}}{skips convergence check}
-#'   }
-#' @param tol_conv
-#'   Tolerance with which numerical convergence of series is checked.  Used
-#'   with \code{check_convergence}.
-#' @param thr_margin
-#'   Optional argument to adjust the threshold for scaling (see \dQuote{Scaling}
-#'   in \code{\link{d1_i}}).  Passed to internal functions (\code{\link{d1_i}},
-#'   \code{\link{d2_ij}}, \code{\link{d3_ijk}}) or their \proglang{C++}
-#'   equivalents.
-#' @param nthreads
-#'   Number of threads used in \proglang{OpenMP}-enabled \proglang{C++}
-#'   functions.  If \code{<= 0} (default), one-half of the number of processors
-#'   detected is used.  See \dQuote{Multithreading} in \dQuote{Details}.
-#' @param stop_on_error
-#'   If \code{TRUE}, execution is stopped upon an error (including
-#'   non-convergence) in numerical integration.  If \code{FALSE}, further
-#'   execution is attempted regardless.
-#' @param epsabs,epsrel,limit
-#'   Optional arguments used in numerical integration.  In multiple integration,
-#'   these are passed to all inner integrations as well.  See \dQuote{Details}
-#'   for caveat in multiple integration.
+#'   Additional arguments passed to \link[=qfrm_internal]{internal functions}.
 #'
 #' @return
 #' A \code{\link[=new_qfrm]{qfrm}} object consisting of the following:
 #' \describe{
-#'   \item{\code{$statistic}}{evaluation result (\code{sum(terms)})}
+#'   \item{\code{$statistic}}{evaluation result (partial sum, \code{sum(terms)},
+#'                            in case of series evaluation)}
 #'   \item{\code{$terms}}{vector of \eqn{0}th to \eqn{m}th order terms, or same
 #'                        as \code{statistic} in case of non-series evaluation}
-#'   \item{\code{$error_bound}}{error bound of \code{statistic}}
+#'   \item{\code{$error_bound}}{error bound of \code{statistic}, when available}
 #'   \item{\code{$seq_error}}{vector of error bounds corresponding to
 #'                            partial sums (\code{cumsum(terms)})}
 #'   \item{\code{$range}}{possible range of moment}
@@ -278,7 +187,16 @@
 #'   *Australian Journal of Statistics*, **35**, 271--282.
 #'   \doi{10.1111/j.1467-842X.1993.tb01335.x}.
 #'
-#' @seealso \code{\link{qfmrm}} for multiple ratio
+#' Watanabe, J. (2023) Exact expressions and numerical evaluation of average
+#'   evolvability measures for characterizing and comparing **G** matrices.
+#'   *Journal of Mathematical Biology*, **86**, 95.
+#'   \doi{10.1007/s00285-023-01930-8}.
+#'
+#' @seealso
+#' \code{\link{qfrm_internal}} for technical details and additional arguments
+#'
+#' \code{\link{mqfr}()}, a wrapper of \code{qfrm()} which returns the result
+#' (\code{statistic}) in numeric vector
 #'
 #' @name qfrm
 #'
@@ -289,6 +207,7 @@
 #' nv <- 4
 #' A <- diag(nv:1)
 #' B <- diag(sqrt(1:nv))
+#' D <- diag((1:nv)^2 / nv)
 #' mu <- nv:1 / nv
 #' Sigma <- matrix(0.5, nv, nv)
 #' diag(Sigma) <- 1
@@ -297,23 +216,10 @@
 #' ## An exact expression is available
 #' (res1 <- qfrm(A, p = 2))
 #'
-#' # The above internally calls the following:
-#' qfrm_ApIq_int(A, p = 2) ## The same
-#'
-#' # Similar result with different expression
-#' # This is a suboptimal option and throws a warning
-#' qfrm_ApIq_npi(A, p = 2)
-#'
 #' ## Expectation of (x^T A x)^1/2 / (x^T x)^1/2 where x ~ N(0, I)
 #' ## Note how quickly the series converges in this case
 #' (res2 <- qfrm(A, p = 1/2))
 #' plot(res2)
-#'
-#' # The above calls:
-#' qfrm_ApIq_npi(A, p = 0.5)
-#'
-#' # This is not allowed (throws an error):
-#' try(qfrm_ApIq_int(A, p = 0.5))
 #'
 #' ## (x^T A x)^2 / (x^T B x)^3 where x ~ N(0, I)
 #' (res3 <- qfrm(A, B, 2, 3))
@@ -328,12 +234,35 @@
 #' (res5 <- qfrm(A, B, p = 2, q = 2, mu = mu, Sigma = Sigma))
 #' plot(res5)
 #'
-#' # Sigma is not allowed in the "internal" functions:
-#' try(qfrm_ApBq_int(A, B, p = 2, q = 2, Sigma = Sigma))
-#'
-#' # In res5 above, the error bound didn't converge
+#' # In res5, the error bound didn't converge
 #' # Use larger m to evaluate higher-order terms
 #' plot(print(qfrm(A, B, p = 2, q = 2, mu = mu, Sigma = Sigma, m = 300)))
+#'
+#' #################
+#' ## Multiple ratio
+#' ## Expectation of (x^T A x)^2 / (x^T B x) (x^T x) where x ~ N(0, I)
+#' (res1m <- qfmrm(A, B, p = 2, q = 1, r = 1))
+#' plot(res1m)
+#'
+#' ## Expectation of (x^T A x) / (x^T B x)^(1/2) (x^T D x)^(1/2) where x ~ N(0, I)
+#' (res2m <- qfmrm(A, B, D, p = 1, q = 1/2, r = 1/2))
+#' plot(res2m)
+#'
+#' #################
+#' ## Some applications in quantitative genetics
+#' ## Average response correlation between A and B
+#' (res3m <- qfmrm(crossprod(A, B), crossprod(A), crossprod(B),
+#'                 p = 1, q = 1/2, r = 1/2))
+#' plot(res3m)
+#'
+#' ## Same, but with x ~ N(mu, Sigma)
+#' (res4m <- qfmrm(crossprod(A, B), crossprod(A), crossprod(B),
+#'                 p = 1, q = 1/2, r = 1/2, mu = mu, Sigma = Sigma))
+#' plot(res4m)
+#'
+#' ## Average autonomy of D
+#' (res5m <- qfmrm(B = D, D = solve(D), p = 2, q = 1, r = 1))
+#' plot(res5m)
 #'
 qfrm <- function(A, B, p = 1, q = p, m = 100L,
                  mu = rep.int(0, n), Sigma = diag(n),
@@ -447,149 +376,17 @@ qfrm <- function(A, B, p = 1, q = p, m = 100L,
 ##### qfmrm #####
 #' Moment of multiple ratio of quadratic forms in normal variables
 #'
-#' \code{qfmrm()} is a front-end function to obtain the (compound) moment
-#' of a multiple ratio of quadratic forms in normal variables in the following
-#' special form:
+#' \code{qfmrm()} is the same for a multiple ratio of quadratic forms in
+#' the following special form:
 #' \eqn{ \mathrm{E} \left(
 #'   \frac{(\mathbf{x^\mathit{T} A x})^p }
 #'        {(\mathbf{x^\mathit{T} B x})^q (\mathbf{x^\mathit{T} D x})^r}
-#'   \right) }{E( (x^T A x)^p / ( (x^T B x)^q (x^T D x)^r ) )}, where
-#' \eqn{\mathbf{x} \sim N_n(\bm{\mu}, \mathbf{\Sigma})}{x ~
-#'      N_n(\mu, \Sigma)}.  Like \code{qfrm()}, this function calls one of
-#' the following \dQuote{internal} functions for actual calculation,
-#' as appropriate.
+#'   \right) }{E( (x^T A x)^p / ( (x^T B x)^q (x^T D x)^r ) )}.
 #'
-#' The usage of these functions is similar to \code{\link{qfrm}}, to which
-#' the user is referred for documentation.  It is assumed that
-#' \eqn{\mathbf{B} \neq \mathbf{D}}{B != D}
-#' (otherwise, the problem reduces to a simple ratio).
-#'
-#' When \code{B} is identity or missing, this and its exponent \code{q} will
-#' be swapped with \code{D} and \code{r}, respectively, before
-#' \code{qfmrm_ApBIqr_***()} is called.
-#'
-#' The existence conditions for the moments of this multiple ratio can be
-#' reduced to those for a simple ratio, provided that one of the null spaces
-#' of \eqn{\mathbf{B}}{B} and \eqn{\mathbf{D}}{D} is a subspace of the other
-#' (including the case they are null).  The conditions of Bao and Kan
-#' (2013: proposition 1) can then be
-#' applied by replacing \eqn{q} and \eqn{m} there by \eqn{q + r} and
-#' \eqn{\min{( \mathrm{rank}(\mathbf{B}), \mathrm{rank}(\mathbf{D}) )}
-#'      }{min(rank B, rank D)},
-#' respectively (see also Smith 1989: p. 258 for
-#' nonsingular \eqn{\mathbf{B}}{B}, \eqn{\mathbf{D}}{D}).  An error is
-#' thrown if these conditions are not met in this case.  Otherwise
-#' (i.e., \eqn{\mathbf{B}}{B} and \eqn{\mathbf{D}}{D} are both
-#' singular and neither of their null spaces is a subspace of the other), it
-#' seems difficult to define general moment existence conditions.  A sufficient
-#' condition can be obtained by applying the same proposition with a new
-#' denominator matrix whose null space is union of those of \eqn{\mathbf{B}}{B}
-#' and \eqn{\mathbf{D}}{D} (Watanabe, 2023).  A warning is thrown if that
-#' condition is not met in this case.
-#'
-#' Most of these functions, excepting \code{qfmrm_ApBIqr_int()} with zero
-#' \code{mu}, involve evaluation of multiple series, which can suffer
-#' from numerical overflow and underflow (see \dQuote{Scaling} in
-#' \code{\link{d1_i}} and \dQuote{Details} in \code{\link{qfrm}}).  To avoid
-#' this, \code{cpp_method = "long_double"} or \code{"coef_wise"} options can be
-#' used (see \dQuote{Details} in \code{\link{qfrm}}).
-#'
-#' Both \code{qfmrm_integ_int()} and \code{qfmrm_integ_npi()} involve multiple
-#' numerical integration, thus exact error bounds are unavailable.  See
-#' \dQuote{Details} of \code{\link{qfrm}()} for more details.
-#'
-#' @inheritParams qfrm
-#'
-#' @param A,B,D
-#'   Argument matrices.  Should be square.  Will be automatically symmetrized.
-#' @param p,q,r
-#'   Exponents for \eqn{\mathbf{A}}{A}, \eqn{\mathbf{B}}{B}, and
-#'   \eqn{\mathbf{D}}{D}, respectively.  By default, \code{q} equals \code{p/2}
-#'   and \code{r} equals \code{q}.  If unsure, specify all explicitly.
-#' @param Sigma
-#'   Covariance matrix \eqn{\mathbf{\Sigma}}{\Sigma} of
-#'   \eqn{\mathbf{x}}{x}.  Default identity matrix.  Accommodated only by
-#'   the front-end \code{qfmrm()}.  See \dQuote{Details}.
-#' @param simplify_ratio
-#'   Optional logical: if \code{TRUE} (default), tries to simplify the multiple
-#'   ratio into a simple ratio when possible, e.g., when any pair of argument
-#'   matrices are equal to each other or an exponent is \code{0}.
-#' @param alphaA,alphaB,alphaD
-#'   Factors for the scaling constants for \eqn{\mathbf{A}}{A},
-#'   \eqn{\mathbf{B}}{B}, and \eqn{\mathbf{D}}{D}, respectively.  See
-#'   \dQuote{Details} in \code{\link{qfrm}}.
-#' @param nthreads
-#'   Number of threads used in OpenMP-enabled \proglang{C++} functions.  See
-#'   \dQuote{Multithreading} in \code{\link{qfrm}}.
-#' @param ...
-#'   Additional arguments in the front-end \code{qfmrm()} will be passed to
-#'   the appropriate \dQuote{internal} function.
-#'
-#' @return
-#' A \code{\link[=new_qfrm]{qfrm}} object, as in \code{\link{qfrm}()} functions.
-#'
-#' @references
-#' Bao, Y. and Kan, R. (2013) On the moments of ratios of quadratic forms in
-#'   normal random variables. *Journal of Multivariate Analysis*, **117**,
-#'   229--245.
-#'   \doi{10.1016/j.jmva.2013.03.002}.
-#'
-#' Smith, M. D. (1989). On the expectation of a ratio of quadratic forms
-#'   in normal variables. *Journal of Multivariate Analysis*, **31**, 244--257.
-#'   \doi{10.1016/0047-259X(89)90065-1}.
-#'
-#' Watanabe, J. (2023) Exact expressions and numerical evaluation of average
-#'   evolvability measures for characterizing and comparing **G** matrices.
-#'   *Journal of Mathematical Biology*, **86**, 95.
-#'   \doi{10.1007/s00285-023-01930-8}.
-#'
-#' @seealso \code{\link{qfrm}} for simple ratio
-#'
-#' @name qfmrm
+#' @rdname qfrm
 #'
 #' @export
 #'
-#' @examples
-#' ## Some symmetric matrices and parameters
-#' nv <- 4
-#' A <- diag(nv:1)
-#' B <- diag(sqrt(1:nv))
-#' D <- diag((1:nv)^2 / nv)
-#' mu <- nv:1 / nv
-#' Sigma <- matrix(0.5, nv, nv)
-#' diag(Sigma) <- 1
-#'
-#' ## Expectation of (x^T A x)^2 / (x^T B x) (x^T x) where x ~ N(0, I)
-#' (res1 <- qfmrm(A, B, p = 2, q = 1, r = 1))
-#' plot(res1)
-#'
-#' # The above internally calls the following:
-#' qfmrm_ApBIqr_int(A, B, p = 2, q = 1, r = 1) ## The same
-#'
-#' # Similar result with different expression
-#' # This is a suboptimal option and throws a warning
-#' qfmrm_ApBIqr_npi(A, B, p = 2, q = 1, r = 1)
-#'
-#' ## Expectation of (x^T A x) / (x^T B x)^(1/2) (x^T D x)^(1/2) where x ~ N(0, I)
-#' (res2 <- qfmrm(A, B, D, p = 1, q = 1/2, r = 1/2))
-#' plot(res2)
-#'
-#' # The above internally calls the following:
-#' qfmrm_ApBDqr_int(A, B, D, p = 1, q = 1/2, r = 1/2) ## The same
-#'
-#' ## Average response correlation between A and B
-#' (res3 <- qfmrm(crossprod(A, B), crossprod(A), crossprod(B),
-#'                p = 1, q = 1/2, r = 1/2))
-#' plot(res3)
-#'
-#' ## Same, but with x ~ N(mu, Sigma)
-#' (res4 <- qfmrm(crossprod(A, B), crossprod(A), crossprod(B),
-#'                p = 1, q = 1/2, r = 1/2, mu = mu, Sigma = Sigma))
-#' plot(res4)
-#'
-#' ## Average autonomy of D
-#' (res5 <- qfmrm(B = D, D = solve(D), p = 2, q = 1, r = 1))
-#' plot(res5)
 #'
 qfmrm <- function(A, B, D, p = 1, q = p / 2, r = q, m = 100L,
                   mu = rep.int(0, n), Sigma = diag(n),
@@ -780,7 +577,7 @@ qfmrm <- function(A, B, D, p = 1, q = p / 2, r = q, m = 100L,
 #' only positive integers are accepted as exponents
 #' (negative exponents yield ratios, of course).  All these yield exact results.
 #'
-#' @inheritParams qfmrm
+#' @inheritParams qfrm_internal
 #'
 #' @param p,q,r
 #'   Exponents for \eqn{\mathbf{A}}{A}, \eqn{\mathbf{B}}{B}, and
@@ -1152,6 +949,236 @@ qfpm_ABDpqr_int <- function(A, B, D, p = 1, q = 1, r = 1,
 
 
 
+###############################
+## Documentation of internal functions
+###############################
+#' Internal functions for \code{qfrm()} and \code{qfmrm()}
+#'
+#' These are **internal** functions called in \code{\link{qfrm}()} or
+#' \code{\link{qfmrm}()} corresponding to condition-specific expressions.
+#'
+#' Usually, the user does not use these functions directly but use them
+#' indirectly via the front-end \code{\link{qfrm}()} or \code{\link{qfmrm}()},
+#' which typically choose the best internal function to use.
+#'
+#' In most cases, \code{p} and \code{q} must be nonnegative
+#' (in addition, \code{p} must be an integer in \code{*_int()}),
+#' and an error is thrown otherwise.  The only exception is
+#' \code{qfrm_ApIq_npi()} which accepts negative exponents to accommodate
+#' \eqn{\frac{(\mathbf{x^\mathit{T} x})^q }{(\mathbf{x^\mathit{T} A x})^p}
+#'      }{(x^T x)^q / (x^T A x)^p }.  Even in the latter case,
+#' the exponents must have the same sign.
+#'
+#' These internal functions do not accommodate \code{Sigma} (the error
+#' for unused arguments will happen).
+#'
+#' ## Error bound and convergence check
+#'
+#' When \code{error_bound = TRUE} (default), \code{qfrm_ApBq_int()} evaluates
+#' and returns a truncation error bound following Hillier et al. (2009:
+#' theorem 6) or Hillier et al. (2014: theorem 7) (for zero and nonzero means,
+#' respectively).  \code{qfrm_ApIq_npi()} and \code{qfmrm_ApBIqr_int()}
+#' implement similar error bounds.  No error bound is known for the other
+#' series expressions handled here (which involve double series), to the
+#' author's knowledge.
+#'
+#' For situations when the error bound is unavailable, a *very rough* check of
+#' numerical convergence is also conducted; a warning is thrown if
+#' the magnitude of the last term does not look small enough.  By default,
+#' its relative magnitude to the sum is compared with
+#' the tolerance controlled by \code{tol_conv}, whose default is
+#' \code{.Machine$double.eps^(1/4)} (= ~\code{1.2e-04})
+#' (see \code{check_convergence}).
+#'
+#' Numerical integration algorithms involve single (\code{qfrm_integ_int()})
+#' or multiple (\code{qfrm_integ_npi()}, \code{qfmrm_integ_int()} or
+#' \code{qfmrm_integ_npi()}) integration.  The latter involves many numerical
+#' interations inside, each of which comes with
+#' numerical errors.  But there is no simple way to evaluate the propagated
+#' errors in the final result.  Thus, by default, they return \code{NA} as
+#' error bound.  Turn \code{error_bound = TRUE} to get the error bound of
+#' the outermost integral but remember that this will be too optimistic as
+#' an estimated error bound of the final result.
+#'
+#' ## Arguments \code{alpha*}
+#'
+#' For the sake of completeness (only), the scaling parameters \eqn{\beta}
+#' in the series expressions (see the package vignette) can be modified via
+#' the arguments \code{alphaA}, \code{alphaB}, and \code{alphaD}, such that
+#' \eqn{\beta = \alpha / \lambda_{\mathrm{max}}}, with
+#' \eqn{\lambda_{\mathrm{max}}} being the largest eigenvalues
+#' of \eqn{\mathbf{A}}{A}, \eqn{\mathbf{B}}{B}, and \eqn{\mathbf{D}}{D},
+#' respectively, and \eqn{0 < \alpha < 2}.  The default values of the arguments
+#' are \code{1}, which should suffice for most purposes.  Values larger than
+#' \code{1} often yield faster convergence, but are *not* recommended
+#' as the error bound will not strictly hold
+#' (see Hillier et al. 2009, 2014).
+#'
+#' ## Scaling
+#'
+#' Straightforward implementation of the original recursive algorithms for
+#' series evaluation can suffer from numerical overflow when the problem is
+#' large.  Internal functions (\code{\link{d1_i}}, \code{\link{d2_ij}},
+#' \code{\link{d3_ijk}}) try to avoid this by order-wise scaling.  However,
+#' when evaluation of multiple series is required
+#' (e.g., \code{qfrm_ApIq_npi()} with nonzero \code{mu} and
+#' \code{qfrm_ApBq_npi()}),
+#' the scaling occasionally yields underflow/diminishing of some terms to
+#' numerical \code{0}, causing inaccuracy.  A warning is
+#' thrown in this case.  (See also \dQuote{Scaling} in \code{\link{d1_i}}.)
+#' To avoid this problem, the \proglang{C++} versions of these functions have
+#' two workarounds, as controlled by \code{cpp_method}.  **1**)
+#' The \code{"long_double"} option uses the \code{long double} variable
+#' type instead of the regular \code{double}.  This is generally slow and
+#' most memory-inefficient.  **2**) The \code{"coef_wise"} option uses
+#' a coefficient-wise scaling algorithm with the \code{double}
+#' variable type.  This is generally robust against
+#' underflow issues.  Computational time varies a lot with conditions;
+#' generally only modestly slower than the \code{"double"} option, but can be
+#' the slowest in some extreme conditions.
+#'
+#' ## Multithreading
+#'
+#' All these functions use \proglang{C++} versions to speed up computation
+#' by default.  Furthermore, some of the \proglang{C++} functions, in particular
+#' those using more than one matrix arguments, are parallelized with
+#' \proglang{OpenMP} (when available).  Use the argument \code{nthreads} to
+#' control the number of \proglang{OpenMP} threads.  By default
+#' (\code{nthreads = 0}), one-half of the processors detected with
+#' \code{omp_get_num_procs()} are used.  This is except when all the
+#' argument matrices share the same eigenvectors and hence the calculation
+#' only involves element-wise operations of eigenvalues.  In that case,
+#' the calculation is typically fast without
+#' parallelization, so \code{nthreads} is automatically set to \code{1}
+#' unless explicitly specified otherwise; the user can still specify
+#' a larger value or \code{0} for (typically marginal) speed gains in large
+#' problems.
+#'
+#' @inheritParams qfrm
+#'
+#' @param p,q,r
+#'   Exponents for \eqn{\mathbf{A}}{A}, \eqn{\mathbf{B}}{B}, and
+#'   \eqn{\mathbf{D}}{D}, respectively.  Should be length-one numeric.  In
+#'   \code{qfmrm_*()}, default values are different from \code{qfmrm()}.
+#' @param alphaA,alphaB,alphaD
+#'   Factors for the scaling constants for \eqn{\mathbf{A}}{A},
+#'   \eqn{\mathbf{B}}{B}, and \eqn{\mathbf{D}}{D}, respectively.  See
+#'   \dQuote{Details}.
+#' @param use_cpp
+#'   Logical to specify whether the calculation is done with \proglang{C++}
+#'   functions via \pkg{Rcpp}.  \code{TRUE} by default.
+#' @param exact_method
+#'   Logical to specify whether the exact method is used in
+#'   \code{qfrm_ApIq_int()} (see \dQuote{Details}).
+#' @param cpp_method
+#'   Method used in \proglang{C++} calculations to avoid numerical
+#'   overflow/underflow (see \dQuote{Details}).  Options:
+#'   \describe{
+#'     \item{\code{"double"}}{default; fastest but prone to underflow in
+#'           some conditions}
+#'     \item{\code{"long_double"}}{same algorithm but using the
+#'           \code{long double} variable type; robust but slow and
+#'           memory-inefficient}
+#'     \item{\code{"coef_wise"}}{coefficient-wise scaling algorithm;
+#'           most robust but variably slow}
+#'    }
+#' @param error_bound
+#'   Logical to specify whether an error bound is returned (if available).
+#' @param check_convergence
+#'   Specifies how numerical convergence is checked (see \dQuote{Details}).
+#'   Options:
+#'   \describe{
+#'     \item{\code{"relative"}}{default; magnitude of the last term of
+#'           the series relative to the sum is compared with \code{tol_conv}}
+#'     \item{\code{"strict_relative"} or \code{TRUE}}{same, but stricter than
+#'           default by setting \code{tol_conv = .Machine$double.eps}
+#'           (unless a smaller value is specified by the user)}
+#'     \item{\code{"absolute"}}{absolute magnitude of the last term is
+#'           compared with \code{tol_conv}}
+#'     \item{\code{"none"} or \code{FALSE}}{skips convergence check}
+#'   }
+#' @param tol_conv
+#'   Tolerance with which numerical convergence of series is checked.  Used
+#'   with \code{check_convergence}.
+#' @param thr_margin
+#'   Optional argument to adjust the threshold for scaling (see \dQuote{Scaling}
+#'   in \code{\link{d1_i}}).  Passed to internal functions (\code{\link{d1_i}},
+#'   \code{\link{d2_ij}}, \code{\link{d3_ijk}}) or their \proglang{C++}
+#'   equivalents.
+#' @param nthreads
+#'   Number of threads used in \proglang{OpenMP}-enabled \proglang{C++}
+#'   functions.  If \code{<= 0} (default), one-half of the number of processors
+#'   detected is used.  See \dQuote{Multithreading} in \dQuote{Details}.
+#' @param stop_on_error
+#'   If \code{TRUE}, execution is stopped upon an error (including
+#'   non-convergence) in numerical integration.  If \code{FALSE}, further
+#'   execution is attempted regardless.
+#' @param epsabs,epsrel,limit
+#'   Optional arguments used in numerical integration.  In multiple integration,
+#'   these are passed to all inner integrations as well.  See \dQuote{Details}
+#'   for caveat in multiple integration.
+#'
+#' @seealso \code{\link{qfrm}} for front-end functions
+#'
+#' @name qfrm_internal
+#'
+#' @examples
+#' ## Some symmetric matrices and parameters
+#' nv <- 4
+#' A <- diag(nv:1)
+#' B <- diag(sqrt(1:nv))
+#' D <- diag((1:nv)^2 / nv)
+#' mu <- nv:1 / nv
+#' Sigma <- matrix(0.5, nv, nv)
+#' diag(Sigma) <- 1
+#'
+#' ## Same example as given for front-end functions:
+#' ## Expectation of (x^T A x)^2 / (x^T x)^2 where x ~ N(0, I)
+#' qfrm(A, p = 2)
+#'
+#' # The above internally calls the following:
+#' qfrm_ApIq_int(A, p = 2) ## The same
+#'
+#' # Similar result with different expression
+#' # This is a suboptimal option and throws a warning
+#' qfrm_ApIq_npi(A, p = 2)
+#'
+#' ## Expectation of (x^T A x)^1/2 / (x^T x)^1/2 where x ~ N(0, I)
+#' qfrm(A, p = 1/2)
+#'
+#' # The above calls:
+#' qfrm_ApIq_npi(A, p = 0.5)
+#'
+#' # This is not allowed (throws an error):
+#' try(qfrm_ApIq_int(A, p = 0.5))
+#'
+#' ## (x^T A x)^2 / (x^T B x)^2 where x ~ N(mu, Sigma)
+#' qfrm(A, B, p = 2, q = 2, mu = mu, Sigma = Sigma)
+#'
+#' # Sigma is not allowed in the "internal" functions:
+#' try(qfrm_ApBq_int(A, B, p = 2, q = 2, Sigma = Sigma))
+#'
+#' # In res5 above, the error bound didn't converge
+#' # Use larger m to evaluate higher-order terms
+#' plot(print(qfrm(A, B, p = 2, q = 2, mu = mu, Sigma = Sigma, m = 300)))
+#'
+#' ## Expectation of (x^T A x)^2 / (x^T B x) (x^T x) where x ~ N(0, I)
+#' qfmrm(A, B, p = 2, q = 1, r = 1)
+#'
+#' # The above internally calls the following:
+#' qfmrm_ApBIqr_int(A, B, p = 2, q = 1, r = 1) ## The same
+#'
+#' # Similar result with different expression
+#' # This is a suboptimal option and throws a warning
+#' qfmrm_ApBIqr_npi(A, B, p = 2, q = 1, r = 1)
+#'
+#' ## Expectation of (x^T A x) / (x^T B x)^(1/2) (x^T D x)^(1/2) where x ~ N(0, I)
+#' qfmrm(A, B, D, p = 1, q = 1/2, r = 1/2)
+#'
+#' # The above internally calls the following:
+#' qfmrm_ApBDqr_int(A, B, D, p = 1, q = 1/2, r = 1/2) ## The same
+#'
+NULL
 
 ###############################
 ## Functions for simple ratio
@@ -1175,7 +1202,7 @@ qfpm_ABDpqr_int <- function(A, B, D, p = 1, q = 1, r = 1,
 #' \eqn{\mathbf{B} = \mathbf{I}_n}{B = I_n} and positive-integral \eqn{p}.
 #'
 #' ## Exact method for \code{qfrm_ApIq_int()}
-#' An exact expression of the moment is available when
+#' An exact expression of the moment is available for the simple ratio when
 #' \eqn{p} is integer and \eqn{\mathbf{B} = \mathbf{I}_n}{B = I_n}
 #' (handled by \code{qfrm_ApIq_int()}), whose expression involves
 #' a confluent hypergeometric function when \eqn{\bm{\mu}}{\mu} is nonzero
@@ -1183,7 +1210,7 @@ qfpm_ABDpqr_int <- function(A, B, D, p = 1, q = 1, r = 1,
 #' (\code{exact_method = FALSE}) to use the ordinary infinite series expression
 #' (Hillier et al. 2009), which is less accurate and slow.
 #'
-#' @rdname qfrm
+#' @rdname qfrm_internal
 #'
 #' @export
 #'
@@ -1274,7 +1301,7 @@ qfrm_ApIq_int <- function(A, p = 1, q = p, m = 100L, mu = rep.int(0, n),
 #' \eqn{\mathbf{B} = \mathbf{I}_n}{B = I_n} and
 #' non-positive-integral \eqn{p} (fraction or negative).
 #'
-#' @rdname qfrm
+#' @rdname qfrm_internal
 #'
 #' @export
 #'
@@ -1417,7 +1444,7 @@ qfrm_ApIq_npi <- function(A, p = 1, q = p, m = 100L, mu = rep.int(0, n),
 #' positive-integral \eqn{p}.
 #'
 #'
-#' @rdname qfrm
+#' @rdname qfrm_internal
 #'
 #' @export
 #'
@@ -1629,7 +1656,7 @@ qfrm_ApBq_int <- function(A, B, p = 1, q = p, m = 100L, mu = rep.int(0, n),
 #' \code{qfrm_ApBq_npi()}: Series method for general \eqn{\mathbf{B}}{B} and
 #' non-integral \eqn{p}.
 #'
-#' @rdname qfrm
+#' @rdname qfrm_internal
 #'
 #' @export
 #'
@@ -1798,7 +1825,7 @@ qfrm_ApBq_npi <- function(A, B, p = 1, q = p, m = 100L, mu = rep.int(0, n),
 #' and positive-integral \eqn{p}.
 #'
 #'
-#' @rdname qfrm
+#' @rdname qfrm_internal
 #'
 #' @export
 #'
@@ -1941,7 +1968,7 @@ qfrm_integ_int <- function(A, B, p = 1, q = p, mu = rep.int(0, n),
 #' \code{qfrm_integ_npi()}: Integration method for general \eqn{\mathbf{B}}{B}
 #' and non-integral \eqn{p}.
 #'
-#' @rdname qfrm
+#' @rdname qfrm_internal
 #'
 #' @export
 #'
@@ -2120,7 +2147,7 @@ qfrm_integ_npi <- function(A, B, p = 0.5, q = p, mu = rep.int(0, n),
 #' \code{qfmrm_ApBIqr_int()}: Series method for
 #' \eqn{\mathbf{D} = \mathbf{I}_n}{D = I_n} and positive-integral \eqn{p}
 #'
-#' @rdname qfmrm
+#' @rdname qfrm_internal
 #'
 #' @export
 #'
@@ -2369,7 +2396,7 @@ qfmrm_ApBIqr_int <- function(A, B, p = 1, q = 1, r = 1, m = 100L,
 #' \eqn{\mathbf{D} = \mathbf{I}_n}{D = I_n} and non-integral \eqn{p}
 #'
 #'
-#' @rdname qfmrm
+#' @rdname qfrm_internal
 #'
 #' @export
 #'
@@ -2566,7 +2593,7 @@ qfmrm_ApBIqr_npi <- function(A, B, p = 1, q = 1, r = 1, m = 100L,
 #' \code{qfmrm_IpBDqr_gen()}: Series method for
 #' \eqn{\mathbf{A} = \mathbf{I}_n}{A = I_n}
 #'
-#' @rdname qfmrm
+#' @rdname qfrm_internal
 #'
 #' @export
 #'
@@ -2773,7 +2800,7 @@ qfmrm_IpBDqr_gen <- function(B, D, p = 1, q = 1, r = 1, mu = rep.int(0, n),
 #' \code{qfmrm_ApBDqr_int()}: Series method for general \eqn{\mathbf{A}}{A},
 #' \eqn{\mathbf{B}}{B}, and \eqn{\mathbf{D}}{D}, and positive-integral \eqn{p}
 #'
-#' @rdname qfmrm
+#' @rdname qfrm_internal
 #'
 #' @export
 #'
@@ -2994,7 +3021,7 @@ qfmrm_ApBDqr_int <- function(A, B, D, p = 1, q = 1, r = 1, m = 100L,
 #' \code{qfmrm_ApBDqr_npi()}: Series method for general \eqn{\mathbf{A}}{A},
 #' \eqn{\mathbf{B}}{B}, and \eqn{\mathbf{D}}{D}, and non-integral \eqn{p}
 #'
-#' @rdname qfmrm
+#' @rdname qfrm_internal
 #'
 #' @export
 #'
@@ -3237,7 +3264,7 @@ qfmrm_ApBDqr_npi <- function(A, B, D, p = 1, q = 1, r = 1,
 #' \code{qfmrm_integ_int()}: Integration method for general \eqn{\mathbf{A}}{A},
 #' \eqn{\mathbf{B}}{B}, and \eqn{\mathbf{D}}{D}, and positive-integral \eqn{p}.
 #'
-#' @rdname qfmrm
+#' @rdname qfrm_internal
 #'
 #' @export
 #'
@@ -3486,7 +3513,7 @@ qfmrm_integ_int <- function(A, B, D, p = 1, q = 1, r = 1, mu = rep.int(0, n),
 #' \code{qfmrm_integ_npi()}: Integration method for general \eqn{\mathbf{A}}{A},
 #' \eqn{\mathbf{B}}{B}, and \eqn{\mathbf{D}}{D}, and non-integral \eqn{p}.
 #'
-#' @rdname qfmrm
+#' @rdname qfrm_internal
 #'
 #' @export
 #'

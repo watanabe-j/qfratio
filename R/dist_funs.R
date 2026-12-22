@@ -53,11 +53,14 @@
 #' this is usually slower than \code{dqfr(..., method = "broda")} for
 #' a small number of quantiles, essentially losing its practical advantage.
 #'
-#' @inheritParams qfrm
+#' @inheritParams qfrm_internal
 #'
 #' @param quantile,probability
 #'   Numeric vector of quantiles \eqn{q} or probabilities \eqn{P}; corresponds
 #'   to \code{x}, \code{q}, or \code{p} in, e.g., \code{\link[stats]{dnorm}()}
+#' @param A,B
+#'   Numerator and denominator argument matrices, respectively, of quadratic
+#'   forms.  Should be square.  Will be automatically symmetrized.
 #' @param power
 #'   Nonnegative exponent \eqn{p} of the ratio, default \code{1}.  Unlike in
 #'   \code{\link{qfrm}()}, the numerator and denominator cannot have
@@ -291,7 +294,7 @@ NULL
 #' (see vignette: \code{vignette("qfratio_distr")}).
 #'
 #' @inheritParams pqfr
-#' @inheritParams qfrm
+#' @inheritParams qfrm_internal
 #'
 #' @param quantile
 #'   Length-one numeric of quantile \eqn{q}

@@ -47,7 +47,8 @@ qfpm_ABDpqr_int(
 )
 }
 \arguments{
-\item{A, B, D}{Argument matrices.  Should be square.  Will be automatically symmetrized.}
+\item{A, B, D}{Argument matrices of quadratic forms.  Should be square.  Will be
+automatically symmetrized.}
 
 \item{p, q, r}{Exponents for \eqn{\mathbf{A}}{A}, \eqn{\mathbf{B}}{B}, and
 \eqn{\mathbf{D}}{D}, respectively.  By default, these are set to the same

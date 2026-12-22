@@ -343,7 +343,7 @@ gen_eig <- function(A, B, eigB = eigen(B, symmetric = TRUE),
 #' series.  If the sequence/series does not meet the convergence criterion,
 #' this function throws an warning.  Otherwise do nothing.
 #'
-#' @inheritParams qfrm
+#' @inheritParams qfrm_internal
 #'
 #' @param ansseq
 #'   Sequence to be examined

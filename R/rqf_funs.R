@@ -34,7 +34,7 @@
 #' are missing, the exponent is set to \code{0} so that the factor be unity.
 #'
 #' @inheritParams pqfr
-#' @inheritParams qfrm
+#' @inheritParams qfrm_internal
 #'
 #' @param nit
 #'   Number of observation (iteration).  If \code{length(nit) > 1}, the length
