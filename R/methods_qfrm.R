@@ -69,7 +69,7 @@
 #' (see \dQuote{Scaling} in \code{\link{d1_i}}).
 #'
 #' @seealso
-#' \code{\link{qfrm}}, \code{\link{qfmrm}}, \code{\link{qfpm}}: functions
+#' \code{\link{qfrm}}, \code{\link{qfpm}}: functions
 #' that return objects of these classes
 #'
 #' \code{\link{methods.qfrm}}: the \code{print} and \code{plot} methods
@@ -158,8 +158,10 @@ new_qfpm <- function(statistic, exact = TRUE, ..., class = character()) {
 #' \code{cumsum(x$terms)}.  When the object has a sequence for error bounds
 #' \code{x$seq_error}, this is also shown with a broken line (by default).  When
 #' the object has an exact moment (i.e., resulting from
-#' \code{\link{qfrm_ApIq_int}()} or the \code{\link{qfpm}} functions), a message
-#' is thrown to tell inspection of the plot will not be required in this case.
+#' \code{\link{qfrm_ApIq_int}()} or the \code{\link{qfpm}} functions) or
+#' the object does not have a series (e.g., resulting from a integration
+#' method), a message is thrown to tell inspection of the plot will not be
+#' required in this case.
 #'
 #' @param x
 #'   \code{qfrm} or \code{qfpm} object
@@ -203,6 +205,9 @@ new_qfpm <- function(statistic, exact = TRUE, ..., class = character()) {
 #' @seealso
 #' \code{\link{new_qfrm}}: descriptions of the classes and their
 #' \dQuote{constructors}
+#'
+#' \code{\link{qfrm}}, \code{\link{qfpm}}: functions that return objects of
+#' the classes
 #'
 #' @examples
 #' nv <- 4

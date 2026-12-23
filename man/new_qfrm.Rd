@@ -91,7 +91,7 @@ and \code{qfpm} objects, which are used as a return value from the
 \code{\link{qfrm}}, \code{\link{qfmrm}}, and \code{\link{qfpm}} functions.
 }
 \seealso{
-\code{\link{qfrm}}, \code{\link{qfmrm}}, \code{\link{qfpm}}: functions
+\code{\link{qfrm}}, \code{\link{qfpm}}: functions
 that return objects of these classes
 
 \code{\link{methods.qfrm}}: the \code{print} and \code{plot} methods

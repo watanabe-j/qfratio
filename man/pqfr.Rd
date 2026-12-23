@@ -89,7 +89,7 @@ nonnegative definite.  For details, see vignette
 vector.}
 
 \item{Sigma}{Covariance matrix \eqn{\mathbf{\Sigma}}{\Sigma} of
-\eqn{\mathbf{x}}{x}.  Default identity matrix.}
+\eqn{\mathbf{x}}{x}.  Default identity matrix.  See \dQuote{Details}.}
 
 \item{log, lower.tail, log.p}{Logical; as in, e.g., \code{\link[stats]{dnorm}()}.  But these are
 for convenience only, and not meant for accuracy.}
@@ -134,8 +134,8 @@ the identity matrix, etc.}
 eigenvalues smaller than this are considered zero.}
 
 \item{...}{Additional arguments passed to
-\link[qfratio:pqfr_internal]{internal function} (in case of \code{dqfr()} or
-\code{pqfr()}), \code{pqfr()} (in case of \code{qqfr()}), or
+\link[qfratio:pqfr_internal]{internal function} (in case of \code{dqfr()}
+or \code{pqfr()}), \code{pqfr()} (in case of \code{qqfr()}), or
 \code{\link{qfrm}()} (in case of \code{mqfr()})}
 
 \item{stop_on_error}{If \code{TRUE}, execution is stopped upon an error (including
@@ -151,16 +151,22 @@ some internal functions of \code{pqfr()}, with the suffix \code{_p} (see
 to avoid partial matching with these arguments for \code{qqfr()}.}
 }
 \value{
-\code{dqfr()} and \code{pqfr()} give the density and distribution
-(or \eqn{p}-values) functions, respectively, corresponding to
-\code{quantile}, whereas \code{qqfr()} gives the quantile function
-corresponding to \code{probability}.
+\code{dqfr()} and \code{pqfr()} return the densities and cumulative
+probabilities (\eqn{p}-values), respectively, corresponding to
+\code{quantile}.
+
+\code{qqfr()} returns the quantiles corresponding to \code{probability}.
+
+\code{mqfr()} returns the moments corresponding to \code{power}.
+
+The \code{\link[base]{attributes}} of these arguments are passed to the
+return value.
 
 When \code{return_abserr_attr = TRUE}, an absolute
 error bound of numerical evaluation is returned as an attribute; this
 feature is currently available with \code{dqfr(..., method = "broda")},
 \code{pqfr(..., method = "imhof")}, and \code{qqfr(..., method = "imhof")}
-(all default) only.  This error bound is automatically transformed when
+(all default) only.  This error bound is appropriately modified when
 trimming happens with \code{trim_values} (above) or when
 \code{log}/\code{log.p = TRUE}.  See vignette for details
 (\code{vignette("qfratio_distr")}).
@@ -208,9 +214,9 @@ negative p-values are
 replaced by ~\code{2.2e-14} (default \code{tol_zero}).  Turn
 \code{trim_values = FALSE} to skip these trimming and warning, although
 \code{pqfr_imhof()} and \code{pqfr_davies()} can still throw a warning
-from \pkg{CompQuadForm} functions.  Note that, on the other hand,
-all these functions try to return exact \code{0} or \code{1}
-when \eqn{q} is outside the possible range of the statistic.
+from \pkg{CompQuadForm} functions.  On the other hand, when \eqn{q} is
+outside the possible range of the statistic, these functions return
+exact \code{0} or \code{1}.
 
 When \code{method = "butler"}, suddlepoint approximation is used.   The
 saddlepoint approximation density does not integrate to unity, but can be
@@ -218,6 +224,11 @@ normalized by
 \code{dqfr(..., method = "butler", normalize_spa = TRUE)}.  But note that
 this is usually slower than \code{dqfr(..., method = "broda")} for
 a small number of quantiles, essentially losing its practical advantage.
+
+When \code{Sigma} is provided, these functions call themselves recursively
+after transforming quadratic forms into a canonical form.  See
+\dQuote{Covariance in \eqn{\mathbf{x}}} in the documentation of
+\code{\link{qfrm}()}.
 }
 \examples{
 ## Some symmetric matrices and parameters

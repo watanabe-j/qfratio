@@ -2,7 +2,7 @@ Package: qfratio
 Type: Package
 Title: Moments and Distributions of Ratios of Quadratic Forms Using Recursion
 Version: 1.1.2.9000
-Date: 2026-12-22
+Date: 2026-12-23
 Authors@R: c(person("Junya", "Watanabe",
                     email = "Junya.Watanabe@vetmeduni.ac.at",
                     role = c("aut", "cre", "cph"),

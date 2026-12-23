@@ -84,8 +84,10 @@ the partial sum of the series along varying orders
 \code{cumsum(x$terms)}.  When the object has a sequence for error bounds
 \code{x$seq_error}, this is also shown with a broken line (by default).  When
 the object has an exact moment (i.e., resulting from
-\code{\link{qfrm_ApIq_int}()} or the \code{\link{qfpm}} functions), a message
-is thrown to tell inspection of the plot will not be required in this case.
+\code{\link{qfrm_ApIq_int}()} or the \code{\link{qfpm}} functions) or
+the object does not have a series (e.g., resulting from a integration
+method), a message is thrown to tell inspection of the plot will not be
+required in this case.
 }
 \examples{
 nv <- 4
@@ -112,4 +114,7 @@ plot(res2)
 \seealso{
 \code{\link{new_qfrm}}: descriptions of the classes and their
 \dQuote{constructors}
+
+\code{\link{qfrm}}, \code{\link{qfpm}}: functions that return objects of
+the classes
 }

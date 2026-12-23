@@ -69,9 +69,7 @@
 #'   \doi{10.1007/s00285-023-01930-8}.
 #'
 #' @seealso
-#'   \code{\link{qfrm}}: Moment of simple ratio of quadratic forms
-#'
-#'   \code{\link{qfmrm}}: Moment of multiple ratio of quadratic forms
+#'   \code{\link{qfrm}}: Moment of ratio of quadratic forms
 #'
 #'   \code{\link{qfpm}}: Moment of product of quadratic forms
 #'

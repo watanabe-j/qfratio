@@ -42,9 +42,9 @@
 #' replaced by ~\code{2.2e-14} (default \code{tol_zero}).  Turn
 #' \code{trim_values = FALSE} to skip these trimming and warning, although
 #' \code{pqfr_imhof()} and \code{pqfr_davies()} can still throw a warning
-#' from \pkg{CompQuadForm} functions.  Note that, on the other hand,
-#' all these functions try to return exact \code{0} or \code{1}
-#' when \eqn{q} is outside the possible range of the statistic.
+#' from \pkg{CompQuadForm} functions.  On the other hand, when \eqn{q} is
+#' outside the possible range of the statistic, these functions return
+#' exact \code{0} or \code{1}.
 #'
 #' When \code{method = "butler"}, suddlepoint approximation is used.   The
 #' saddlepoint approximation density does not integrate to unity, but can be
@@ -53,7 +53,12 @@
 #' this is usually slower than \code{dqfr(..., method = "broda")} for
 #' a small number of quantiles, essentially losing its practical advantage.
 #'
-#' @inheritParams qfrm_internal
+#' When \code{Sigma} is provided, these functions call themselves recursively
+#' after transforming quadratic forms into a canonical form.  See
+#' \dQuote{Covariance in \eqn{\mathbf{x}}} in the documentation of
+#' \code{\link{qfrm}()}.
+#'
+#' @inheritParams qfrm
 #'
 #' @param quantile,probability
 #'   Numeric vector of quantiles \eqn{q} or probabilities \eqn{P}; corresponds
@@ -67,9 +72,6 @@
 #'   different exponents.  When \code{power} is non-integer, \code{A} must be
 #'   nonnegative definite.  For details, see vignette
 #'   \code{vignette("qfratio_distr")}.
-#' @param Sigma
-#'   Covariance matrix \eqn{\mathbf{\Sigma}}{\Sigma} of
-#'   \eqn{\mathbf{x}}{x}.  Default identity matrix.
 #' @param log,lower.tail,log.p
 #'   Logical; as in, e.g., \code{\link[stats]{dnorm}()}.  But these are
 #'   for convenience only, and not meant for accuracy.
@@ -119,21 +121,27 @@
 #'   to avoid partial matching with these arguments for \code{qqfr()}.
 #' @param ...
 #'   Additional arguments passed to
-#'   \link[qfratio:pqfr_internal]{internal function} (in case of \code{dqfr()} or
-#'   \code{pqfr()}), \code{pqfr()} (in case of \code{qqfr()}), or
+#'   \link[qfratio:pqfr_internal]{internal function} (in case of \code{dqfr()}
+#'   or \code{pqfr()}), \code{pqfr()} (in case of \code{qqfr()}), or
 #'   \code{\link{qfrm}()} (in case of \code{mqfr()})
 #'
 #' @return
-#' \code{dqfr()} and \code{pqfr()} give the density and distribution
-#' (or \eqn{p}-values) functions, respectively, corresponding to
-#' \code{quantile}, whereas \code{qqfr()} gives the quantile function
-#' corresponding to \code{probability}.
+#' \code{dqfr()} and \code{pqfr()} return the densities and cumulative
+#' probabilities (\eqn{p}-values), respectively, corresponding to
+#' \code{quantile}.
+#'
+#' \code{qqfr()} returns the quantiles corresponding to \code{probability}.
+#'
+#' \code{mqfr()} returns the moments corresponding to \code{power}.
+#'
+#' The \code{\link[base]{attributes}} of these arguments are passed to the
+#' return value.
 #'
 #' When \code{return_abserr_attr = TRUE}, an absolute
 #' error bound of numerical evaluation is returned as an attribute; this
 #' feature is currently available with \code{dqfr(..., method = "broda")},
 #' \code{pqfr(..., method = "imhof")}, and \code{qqfr(..., method = "imhof")}
-#' (all default) only.  This error bound is automatically transformed when
+#' (all default) only.  This error bound is appropriately modified when
 #' trimming happens with \code{trim_values} (above) or when
 #' \code{log}/\code{log.p = TRUE}.  See vignette for details
 #' (\code{vignette("qfratio_distr")}).
@@ -254,8 +262,8 @@ NULL
 #'
 #' These functions are called internally in \code{\link{dqfr}()} and
 #' \code{\link{pqfr}()}.  A regular user will not
-#' need to call these functions directly but may want to use some of the
-#' arguments here to fine-tune their behaviors.
+#' need to call these functions directly but may want to use some of their
+#' arguments to fine-tune their behaviors.
 #'
 #' In contrast to the exported functions \code{\link{dqfr}()},
 #' \code{\link{pqfr}()}, and \code{\link{qqfr}()}, which

@@ -184,8 +184,8 @@ which is replaced by \code{p = 1 - Qq}.}
 \description{
 These functions are called internally in \code{\link{dqfr}()} and
 \code{\link{pqfr}()}.  A regular user will not
-need to call these functions directly but may want to use some of the
-arguments here to fine-tune their behaviors.
+need to call these functions directly but may want to use some of their
+arguments to fine-tune their behaviors.
 
 \code{dqfr_broda()}: internal for \code{dqfr()},
 exact numerical inversion algorithm of Broda & Paolella (2009).

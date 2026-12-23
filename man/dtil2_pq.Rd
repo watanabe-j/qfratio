@@ -74,7 +74,7 @@ in noncentral normal vectors. \emph{Econometric Theory}, \strong{30}, 436--473.
 \doi{10.1017/S0266466613000364}.
 }
 \seealso{
-\code{\link{qfpm}} is a front-end functions that utilizes these functions
+\code{\link{qfpm}} for front-end functions that utilizes these functions
 
 \code{\link{d1_i}} for a single-matrix equivalent of \eqn{\tilde{d}}
 }

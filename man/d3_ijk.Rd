@@ -174,8 +174,7 @@ in noncentral normal vectors. \emph{Econometric Theory}, \strong{30}, 436--473.
 \doi{10.1017/S0266466613000364}.
 }
 \seealso{
-\code{\link{qfmrm}} is a
-major front-end function that utilizes these functions
+\code{\link{qfrm}} for main front-end functions that utilizes these functions
 
 \code{\link{dtil2_pq}} for \eqn{\tilde{d}}
 used for moments of a product of quadratic forms

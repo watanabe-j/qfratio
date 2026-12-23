@@ -24,7 +24,7 @@
 #' so there is a practical risk of numerical overflow when applied to
 #' large matrices or matrices with many large eigenvalues
 #' (note that the latter typically arises from those with many small
-#' eigenvalues for the front-end \code{qfrm()} functions).  To avoid
+#' eigenvalues for the front-end \code{\link{qfrm}()} functions).  To avoid
 #' numerical overflow, these functions automatically scale
 #' coefficients (and temporary objects used to calculate them) by a large number
 #' (\code{1e10} at present) when any value in the temporary objects exceeds
@@ -63,7 +63,7 @@
 #' The present version of this package has implemented two methods to mitigate
 #' this problem, but only through \proglang{C++} functions.  One is to use the
 #' \code{long double} variable type, and the other is to use coefficient-wise
-#' scaling (see \code{\link{qfrm}} and \code{\link{qfmrm}}).
+#' scaling (see \code{\link{qfrm_internal}}).
 #'
 #' @return
 #' Vector of length \code{m + 1}, corresponding to
@@ -102,8 +102,8 @@
 #'   \doi{10.1017/S0266466613000364}.
 #'
 #' @seealso
-#' \code{\link{qfpm}}, \code{\link{qfrm}}, and \code{\link{qfmrm}} are
-#' major front-end functions that utilize these functions
+#' \code{\link{qfrm}} and \code{\link{qfpm}} for main front-end functions
+#' that utilize these functions
 #'
 #' \code{\link{dtil2_pq}} for \eqn{\tilde{d}}
 #' used for moments of a product of quadratic forms
@@ -169,7 +169,7 @@ NULL
 #'   \doi{10.1017/S0266466613000364}.
 #'
 #' @seealso
-#' \code{\link{qfpm}} is a front-end functions that utilizes these functions
+#' \code{\link{qfpm}} for front-end functions that utilizes these functions
 #'
 #' \code{\link{d1_i}} for a single-matrix equivalent of \eqn{\tilde{d}}
 #'
@@ -301,8 +301,7 @@ NULL
 #'   \doi{10.1017/S0266466613000364}.
 #'
 #' @seealso
-#' \code{\link{qfrm}} and \code{\link{qfmrm}} are
-#' major front-end functions that utilize these functions
+#' \code{\link{qfrm}} for main front-end functions that utilize these functions
 #'
 #' \code{\link{dtil2_pq}} for \eqn{\tilde{d}}
 #' used for moments of a product of quadratic forms
@@ -406,8 +405,7 @@ NULL
 #'   \doi{10.1017/S0266466613000364}.
 #'
 #' @seealso
-#' \code{\link{qfmrm}} is a
-#' major front-end function that utilizes these functions
+#' \code{\link{qfrm}} for main front-end functions that utilizes these functions
 #'
 #' \code{\link{dtil2_pq}} for \eqn{\tilde{d}}
 #' used for moments of a product of quadratic forms

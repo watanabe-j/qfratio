@@ -67,7 +67,7 @@ The coefficients described herein (and in \code{\link{d2_ij}} and
 so there is a practical risk of numerical overflow when applied to
 large matrices or matrices with many large eigenvalues
 (note that the latter typically arises from those with many small
-eigenvalues for the front-end \code{qfrm()} functions).  To avoid
+eigenvalues for the front-end \code{\link{qfrm}()} functions).  To avoid
 numerical overflow, these functions automatically scale
 coefficients (and temporary objects used to calculate them) by a large number
 (\code{1e10} at present) when any value in the temporary objects exceeds
@@ -106,7 +106,7 @@ this by examining whether any of the highest-order terms is \code{0}.)
 The present version of this package has implemented two methods to mitigate
 this problem, but only through \proglang{C++} functions.  One is to use the
 \code{long double} variable type, and the other is to use coefficient-wise
-scaling (see \code{\link{qfrm}} and \code{\link{qfmrm}}).
+scaling (see \code{\link{qfrm_internal}}).
 }
 }
 \references{
@@ -126,8 +126,8 @@ in noncentral normal vectors. \emph{Econometric Theory}, \strong{30}, 436--473.
 \doi{10.1017/S0266466613000364}.
 }
 \seealso{
-\code{\link{qfpm}}, \code{\link{qfrm}}, and \code{\link{qfmrm}} are
-major front-end functions that utilize these functions
+\code{\link{qfrm}} and \code{\link{qfpm}} for main front-end functions
+that utilize these functions
 
 \code{\link{dtil2_pq}} for \eqn{\tilde{d}}
 used for moments of a product of quadratic forms

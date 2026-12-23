@@ -564,7 +564,7 @@ qfmrm <- function(A, B, D, p = 1, q = p / 2, r = q, m = 100L,
 ##### qfpm (documentation) #####
 #' Moment of (product of) quadratic forms in normal variables
 #'
-#' Functions to obtain (compound) moments
+#' Evaluate integer-order moments
 #' of a product of quadratic forms in normal variables, i.e.,
 #' \eqn{ \mathrm{E} \left(
 #'   (\mathbf{x^\mathit{T} A x})^p (\mathbf{x^\mathit{T} B x})^q
@@ -574,20 +574,22 @@ qfmrm <- function(A, B, D, p = 1, q = p / 2, r = q, m = 100L,
 #'
 #' These functions implement the super-short recursion algorithms described in
 #' Hillier et al. (2014: sec. 3.1--3.2 and 4).  At present,
-#' only positive integers are accepted as exponents
-#' (negative exponents yield ratios, of course).  All these yield exact results.
+#' only positive integers are accepted as exponents.  All these yield
+#' exact results.
 #'
+#' See \dQuote{Covariance in \eqn{\mathbf{x}}} in documentation of
+#' \code{\link{qfrm}()} for the behavior when \code{Sigma} is provided.
+#'
+#' @inheritParams qfrm
 #' @inheritParams qfrm_internal
 #'
 #' @param p,q,r
 #'   Exponents for \eqn{\mathbf{A}}{A}, \eqn{\mathbf{B}}{B}, and
 #'   \eqn{\mathbf{D}}{D}, respectively.  By default, these are set to the same
 #'   value.  If unsure, specify all explicitly.
-#' @param Sigma
-#'   Covariance matrix \eqn{\mathbf{\Sigma}}{\Sigma} for \eqn{\mathbf{x}}{x}
 #' @param cpp_method
-#'   Variable type used in \proglang{C++} calculations.
-#'   In these functions this is ignored.
+#'   Variable type used in \proglang{C++} calculations.  This is a dummy
+#'   argument and ignored in these functions.
 #'
 #' @return
 #' A \code{\link[=new_qfrm]{qfpm}} object which has the same elements as those
@@ -595,7 +597,7 @@ qfmrm <- function(A, B, D, p = 1, q = p / 2, r = q, m = 100L,
 #' \code{$statistic} to access the value of the moment.
 #'
 #' @seealso
-#' \code{\link{qfrm}} and \code{\link{qfmrm}} for moments of ratios
+#' \code{\link{qfrm}} for moments of ratios
 #'
 #' @name qfpm
 #'

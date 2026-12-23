@@ -57,13 +57,14 @@ value.  If unsure, specify all explicitly.}
 \item{mu}{Mean vector \eqn{\bm{\mu}}{\mu} of \eqn{\mathbf{x}}{x}.  Default zero
 vector.}
 
-\item{Sigma}{Covariance matrix \eqn{\mathbf{\Sigma}}{\Sigma} for \eqn{\mathbf{x}}{x}}
+\item{Sigma}{Covariance matrix \eqn{\mathbf{\Sigma}}{\Sigma} of
+\eqn{\mathbf{x}}{x}.  Default identity matrix.  See \dQuote{Details}.}
 
 \item{use_cpp}{Logical to specify whether the calculation is done with \proglang{C++}
 functions via \pkg{Rcpp}.  \code{TRUE} by default.}
 
-\item{cpp_method}{Variable type used in \proglang{C++} calculations.
-In these functions this is ignored.}
+\item{cpp_method}{Variable type used in \proglang{C++} calculations.  This is a dummy
+argument and ignored in these functions.}
 
 \item{tol_zero}{Tolerance with which numerical zero is determined.  Used to determine,
 e.g., whether \code{mu} is a zero vector, \code{A} or \code{B} equals
@@ -78,7 +79,7 @@ returned by the \code{\link{qfrm}} functions.  Use
 \code{$statistic} to access the value of the moment.
 }
 \description{
-Functions to obtain (compound) moments
+Evaluate integer-order moments
 of a product of quadratic forms in normal variables, i.e.,
 \eqn{ \mathrm{E} \left(
   (\mathbf{x^\mathit{T} A x})^p (\mathbf{x^\mathit{T} B x})^q
@@ -95,8 +96,11 @@ of a product of quadratic forms in normal variables, i.e.,
 \details{
 These functions implement the super-short recursion algorithms described in
 Hillier et al. (2014: sec. 3.1--3.2 and 4).  At present,
-only positive integers are accepted as exponents
-(negative exponents yield ratios, of course).  All these yield exact results.
+only positive integers are accepted as exponents.  All these yield
+exact results.
+
+See \dQuote{Covariance in \eqn{\mathbf{x}}} in documentation of
+\code{\link{qfrm}()} for the behavior when \code{Sigma} is provided.
 }
 \examples{
 ## Some symmetric matrices and parameters
@@ -128,5 +132,5 @@ qfm_Ap_int(diag(nv), 2, mu = mu)
 
 }
 \seealso{
-\code{\link{qfrm}} and \code{\link{qfmrm}} for moments of ratios
+\code{\link{qfrm}} for moments of ratios
 }

@@ -9,8 +9,8 @@
 #'            {(\mathbf{x^\mathit{T} B x})^q (\mathbf{x^\mathit{T} Dx})^r}
 #'      }{(x^T A x)^p / ( (x^T B x)^q (x^T D x)^r )}, and product
 #' \eqn{ (\mathbf{x^\mathit{T} A x})^p (\mathbf{x^\mathit{T} B x})^q
-#'       (\mathbf{x^\mathit{T} D x})^r }{(x^T A x)^p (x^T B x)^q (x^T D x)^r}
-#' (\code{rqfp()}), respectively, of quadratic forms in normal variables
+#'       (\mathbf{x^\mathit{T} D x})^r }{(x^T A x)^p (x^T B x)^q (x^T D x)^r},
+#' respectively, of quadratic forms in normal variables
 #' \eqn{\mathbf{x} \sim N_n(\bm{\mu}, \mathbf{\Sigma})
 #'      }{x ~ N_n(\mu, \Sigma)}.
 #'
@@ -33,6 +33,10 @@
 #' an argument matrix and its exponent (e.g., \code{D} and \code{r})
 #' are missing, the exponent is set to \code{0} so that the factor be unity.
 #'
+#' In these functions, \code{Sigma} is directly used in random number
+#' generation rather than in transforming arguments, unlike
+#' \code{\link{pqfr}()}.
+#'
 #' @inheritParams pqfr
 #' @inheritParams qfrm_internal
 #'
@@ -54,12 +58,13 @@
 #'   Exponents for quadratic forms of A, B, D, respectively.  Assumed to be
 #'   numeric of length 1 each.  See \dQuote{Details} for default values.
 #'
-#' @return Numeric vector of length \code{nit}.
+#' @return Numeric vector of random sample, of length \code{nit}.
 #'
-#' @seealso \code{\link{qfrm}} and \code{\link{qfpm}} for analytic moments
-#'
+#' @seealso
 #' \code{\link{pqfr}} for analytic distribution-related functions for
-#' simple ratios
+#' simple ratio
+#'
+#' \code{\link{qfrm}} and \code{\link{qfpm}} for analytic moments
 #'
 #' @name rqfr
 #'
