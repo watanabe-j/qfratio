@@ -507,26 +507,26 @@ diag(Sigma) <- 1
 qfrm(A, p = 2)
 
 # The above internally calls the following:
-qfrm_ApIq_int(A, p = 2) ## The same
+qfratio:::qfrm_ApIq_int(A, p = 2) ## The same
 
 # Similar result with different expression
 # This is a suboptimal option and throws a warning
-qfrm_ApIq_npi(A, p = 2)
+qfratio:::qfrm_ApIq_npi(A, p = 2)
 
 ## Expectation of (x^T A x)^1/2 / (x^T x)^1/2 where x ~ N(0, I)
 qfrm(A, p = 1/2)
 
 # The above calls:
-qfrm_ApIq_npi(A, p = 0.5)
+qfratio:::qfrm_ApIq_npi(A, p = 0.5)
 
 # This is not allowed (throws an error):
-try(qfrm_ApIq_int(A, p = 0.5))
+try(qfratio:::qfrm_ApIq_int(A, p = 0.5))
 
 ## (x^T A x)^2 / (x^T B x)^2 where x ~ N(mu, Sigma)
 qfrm(A, B, p = 2, q = 2, mu = mu, Sigma = Sigma)
 
 # Sigma is not allowed in the "internal" functions:
-try(qfrm_ApBq_int(A, B, p = 2, q = 2, Sigma = Sigma))
+try(qfratio:::qfrm_ApBq_int(A, B, p = 2, q = 2, Sigma = Sigma))
 
 # In res5 above, the error bound didn't converge
 # Use larger m to evaluate higher-order terms
@@ -536,17 +536,17 @@ plot(print(qfrm(A, B, p = 2, q = 2, mu = mu, Sigma = Sigma, m = 300)))
 qfmrm(A, B, p = 2, q = 1, r = 1)
 
 # The above internally calls the following:
-qfmrm_ApBIqr_int(A, B, p = 2, q = 1, r = 1) ## The same
+qfratio:::qfmrm_ApBIqr_int(A, B, p = 2, q = 1, r = 1) ## The same
 
 # Similar result with different expression
 # This is a suboptimal option and throws a warning
-qfmrm_ApBIqr_npi(A, B, p = 2, q = 1, r = 1)
+qfratio:::qfmrm_ApBIqr_npi(A, B, p = 2, q = 1, r = 1)
 
 ## Expectation of (x^T A x) / (x^T B x)^(1/2) (x^T D x)^(1/2) where x ~ N(0, I)
 qfmrm(A, B, D, p = 1, q = 1/2, r = 1/2)
 
 # The above internally calls the following:
-qfmrm_ApBDqr_int(A, B, D, p = 1, q = 1/2, r = 1/2) ## The same
+qfratio:::qfmrm_ApBDqr_int(A, B, D, p = 1, q = 1/2, r = 1/2) ## The same
 
 }
 \seealso{

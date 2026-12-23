@@ -20,7 +20,7 @@ but can be used for a broader class of statistics.
 The primary front-end functions of this package are
 \code{\link{qfrm}()} and \code{\link{qfmrm}()} for evaluating moments of
 ratios of quadratic forms.  These pass arguments to one of the several
-\dQuote{internal} (though exported) functions which do actual calculations,
+internal functions which do actual calculations,
 depending on the argument matrices and exponents.  In addition, there are
 a few functions to calculate moments of products
 of quadratic forms (integer exponents only; \code{\link{qfpm}}).

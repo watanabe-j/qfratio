@@ -1139,26 +1139,26 @@ qfpm_ABDpqr_int <- function(A, B, D, p = 1, q = 1, r = 1,
 #' qfrm(A, p = 2)
 #'
 #' # The above internally calls the following:
-#' qfrm_ApIq_int(A, p = 2) ## The same
+#' qfratio:::qfrm_ApIq_int(A, p = 2) ## The same
 #'
 #' # Similar result with different expression
 #' # This is a suboptimal option and throws a warning
-#' qfrm_ApIq_npi(A, p = 2)
+#' qfratio:::qfrm_ApIq_npi(A, p = 2)
 #'
 #' ## Expectation of (x^T A x)^1/2 / (x^T x)^1/2 where x ~ N(0, I)
 #' qfrm(A, p = 1/2)
 #'
 #' # The above calls:
-#' qfrm_ApIq_npi(A, p = 0.5)
+#' qfratio:::qfrm_ApIq_npi(A, p = 0.5)
 #'
 #' # This is not allowed (throws an error):
-#' try(qfrm_ApIq_int(A, p = 0.5))
+#' try(qfratio:::qfrm_ApIq_int(A, p = 0.5))
 #'
 #' ## (x^T A x)^2 / (x^T B x)^2 where x ~ N(mu, Sigma)
 #' qfrm(A, B, p = 2, q = 2, mu = mu, Sigma = Sigma)
 #'
 #' # Sigma is not allowed in the "internal" functions:
-#' try(qfrm_ApBq_int(A, B, p = 2, q = 2, Sigma = Sigma))
+#' try(qfratio:::qfrm_ApBq_int(A, B, p = 2, q = 2, Sigma = Sigma))
 #'
 #' # In res5 above, the error bound didn't converge
 #' # Use larger m to evaluate higher-order terms
@@ -1168,17 +1168,17 @@ qfpm_ABDpqr_int <- function(A, B, D, p = 1, q = 1, r = 1,
 #' qfmrm(A, B, p = 2, q = 1, r = 1)
 #'
 #' # The above internally calls the following:
-#' qfmrm_ApBIqr_int(A, B, p = 2, q = 1, r = 1) ## The same
+#' qfratio:::qfmrm_ApBIqr_int(A, B, p = 2, q = 1, r = 1) ## The same
 #'
 #' # Similar result with different expression
 #' # This is a suboptimal option and throws a warning
-#' qfmrm_ApBIqr_npi(A, B, p = 2, q = 1, r = 1)
+#' qfratio:::qfmrm_ApBIqr_npi(A, B, p = 2, q = 1, r = 1)
 #'
 #' ## Expectation of (x^T A x) / (x^T B x)^(1/2) (x^T D x)^(1/2) where x ~ N(0, I)
 #' qfmrm(A, B, D, p = 1, q = 1/2, r = 1/2)
 #'
 #' # The above internally calls the following:
-#' qfmrm_ApBDqr_int(A, B, D, p = 1, q = 1/2, r = 1/2) ## The same
+#' qfratio:::qfmrm_ApBDqr_int(A, B, D, p = 1, q = 1/2, r = 1/2) ## The same
 #'
 NULL
 
@@ -1213,8 +1213,6 @@ NULL
 #' (Hillier et al. 2009), which is less accurate and slow.
 #'
 #' @rdname qfrm_internal
-#'
-#' @export
 #'
 qfrm_ApIq_int <- function(A, p = 1, q = p, m = 100L, mu = rep.int(0, n),
                           use_cpp = TRUE, exact_method = TRUE,
@@ -1304,8 +1302,6 @@ qfrm_ApIq_int <- function(A, p = 1, q = p, m = 100L, mu = rep.int(0, n),
 #' non-positive-integral \eqn{p} (fraction or negative).
 #'
 #' @rdname qfrm_internal
-#'
-#' @export
 #'
 qfrm_ApIq_npi <- function(A, p = 1, q = p, m = 100L, mu = rep.int(0, n),
                           error_bound = TRUE,
@@ -1447,8 +1443,6 @@ qfrm_ApIq_npi <- function(A, p = 1, q = p, m = 100L, mu = rep.int(0, n),
 #'
 #'
 #' @rdname qfrm_internal
-#'
-#' @export
 #'
 qfrm_ApBq_int <- function(A, B, p = 1, q = p, m = 100L, mu = rep.int(0, n),
                           error_bound = TRUE,
@@ -1660,8 +1654,6 @@ qfrm_ApBq_int <- function(A, B, p = 1, q = p, m = 100L, mu = rep.int(0, n),
 #'
 #' @rdname qfrm_internal
 #'
-#' @export
-#'
 qfrm_ApBq_npi <- function(A, B, p = 1, q = p, m = 100L, mu = rep.int(0, n),
                           check_convergence = c("relative", "strict_relative",
                                                 "absolute", "none"),
@@ -1829,8 +1821,6 @@ qfrm_ApBq_npi <- function(A, B, p = 1, q = p, m = 100L, mu = rep.int(0, n),
 #'
 #' @rdname qfrm_internal
 #'
-#' @export
-#'
 qfrm_integ_int <- function(A, B, p = 1, q = p, mu = rep.int(0, n),
                            error_bound = TRUE,
                            use_cpp = TRUE, stop_on_error = TRUE,
@@ -1968,8 +1958,6 @@ qfrm_integ_int <- function(A, B, p = 1, q = p, mu = rep.int(0, n),
 #' and non-integral \eqn{p}.
 #'
 #' @rdname qfrm_internal
-#'
-#' @export
 #'
 qfrm_integ_npi <- function(A, B, p = 0.5, q = p, mu = rep.int(0, n),
                            error_bound = FALSE,
@@ -2147,8 +2135,6 @@ qfrm_integ_npi <- function(A, B, p = 0.5, q = p, mu = rep.int(0, n),
 #' \eqn{\mathbf{D} = \mathbf{I}_n}{D = I_n} and positive-integral \eqn{p}
 #'
 #' @rdname qfrm_internal
-#'
-#' @export
 #'
 qfmrm_ApBIqr_int <- function(A, B, p = 1, q = 1, r = 1, m = 100L,
                              mu = rep.int(0, n),
@@ -2397,8 +2383,6 @@ qfmrm_ApBIqr_int <- function(A, B, p = 1, q = 1, r = 1, m = 100L,
 #'
 #' @rdname qfrm_internal
 #'
-#' @export
-#'
 qfmrm_ApBIqr_npi <- function(A, B, p = 1, q = 1, r = 1, m = 100L,
                              mu = rep.int(0, n),
                              check_convergence = c("relative",
@@ -2593,8 +2577,6 @@ qfmrm_ApBIqr_npi <- function(A, B, p = 1, q = 1, r = 1, m = 100L,
 #' \eqn{\mathbf{A} = \mathbf{I}_n}{A = I_n}
 #'
 #' @rdname qfrm_internal
-#'
-#' @export
 #'
 qfmrm_IpBDqr_gen <- function(B, D, p = 1, q = 1, r = 1, mu = rep.int(0, n),
                              m = 100L,
@@ -2800,8 +2782,6 @@ qfmrm_IpBDqr_gen <- function(B, D, p = 1, q = 1, r = 1, mu = rep.int(0, n),
 #' \eqn{\mathbf{B}}{B}, and \eqn{\mathbf{D}}{D}, and positive-integral \eqn{p}
 #'
 #' @rdname qfrm_internal
-#'
-#' @export
 #'
 qfmrm_ApBDqr_int <- function(A, B, D, p = 1, q = 1, r = 1, m = 100L,
                              mu = rep.int(0, n),
@@ -3021,8 +3001,6 @@ qfmrm_ApBDqr_int <- function(A, B, D, p = 1, q = 1, r = 1, m = 100L,
 #' \eqn{\mathbf{B}}{B}, and \eqn{\mathbf{D}}{D}, and non-integral \eqn{p}
 #'
 #' @rdname qfrm_internal
-#'
-#' @export
 #'
 qfmrm_ApBDqr_npi <- function(A, B, D, p = 1, q = 1, r = 1,
                              m = 100L, mu = rep.int(0, n),
@@ -3264,8 +3242,6 @@ qfmrm_ApBDqr_npi <- function(A, B, D, p = 1, q = 1, r = 1,
 #' \eqn{\mathbf{B}}{B}, and \eqn{\mathbf{D}}{D}, and positive-integral \eqn{p}.
 #'
 #' @rdname qfrm_internal
-#'
-#' @export
 #'
 qfmrm_integ_int <- function(A, B, D, p = 1, q = 1, r = 1, mu = rep.int(0, n),
                             error_bound = FALSE,
@@ -3513,8 +3489,6 @@ qfmrm_integ_int <- function(A, B, D, p = 1, q = 1, r = 1, mu = rep.int(0, n),
 #' \eqn{\mathbf{B}}{B}, and \eqn{\mathbf{D}}{D}, and non-integral \eqn{p}.
 #'
 #' @rdname qfrm_internal
-#'
-#' @export
 #'
 qfmrm_integ_npi <- function(A, B, D, p = 0.5, q = 0.5, r = 0.5,
                             mu = rep.int(0, n),
