@@ -1896,9 +1896,6 @@ qfrm_integ_int <- function(A, B, p = 1, q = p, mu = rep.int(0, n),
         },
         "mu must be an n-vector" = length(mu) == n
     )
-    if (iseq(B, In, tol_zero)) {
-        warning("For B = I, qfrm_ApIq_int() works better")
-    }
     eigB <- eigen(B, symmetric = TRUE)
     LB <- eigB$values
     ## Rotate A and mu with eigenvectors of B
