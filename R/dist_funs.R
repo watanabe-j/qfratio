@@ -32,25 +32,25 @@
 #' \eqn{\mathbf{B}^{-1} \mathbf{A}}{B^-1 A} (assuming nonsingular
 #' \eqn{\mathbf{B}}{B}).  Around these points,
 #' the series expressions tends to fail.  Avoid using the series expression
-#' methods (\code{method = "hillier"} or \code{"forchini"}) for these cases.
+#' methods (\code{method = "series"}) for these cases.
 #'
 #' Algorithms based on numerical integration can yield spurious results
-#' that are outside the mathematically permissible support; e.g.,
+#' that are outside the mathematically permissible range; e.g.,
 #' \eqn{[0, 1]} for \code{pqfr()}.  By default, \code{dqfr()} and \code{pqfr()}
 #' trim those values into the permissible range with a warning; e.g.,
 #' negative p-values are
 #' replaced by ~\code{2.2e-14} (default \code{tol_zero}).  Turn
 #' \code{trim_values = FALSE} to skip these trimming and warning, although
-#' \code{pqfr_imhof()} and \code{pqfr_davies()} can still throw a warning
-#' from \pkg{CompQuadForm} functions.  On the other hand, when \eqn{q} is
+#' \code{pqfr()} can still throw a warning from a \pkg{CompQuadForm} function
+#' when one is used.  On the other hand, when \eqn{q} is
 #' outside the possible range of the statistic, these functions return
 #' exact \code{0} or \code{1}.
 #'
-#' When \code{method = "butler"}, suddlepoint approximation is used.   The
+#' When \code{method = "saddlepoint"}, suddlepoint approximation is used.   The
 #' saddlepoint approximation density does not integrate to unity, but can be
 #' normalized by
-#' \code{dqfr(..., method = "butler", normalize_spa = TRUE)}.  But note that
-#' this is usually slower than \code{dqfr(..., method = "broda")} for
+#' \code{dqfr(..., method = "saddlepoint", normalize_spa = TRUE)}.  But note
+#' that this is usually slower than \code{dqfr(..., method = "inversion")} for
 #' a small number of quantiles, essentially losing its practical advantage.
 #'
 #' When \code{Sigma} is provided, these functions call themselves recursively
@@ -76,31 +76,28 @@
 #'   Logical; as in, e.g., \code{\link[stats]{dnorm}()}.  But these are
 #'   for convenience only, and not meant for accuracy.
 #' @param method
-#'   Method to specify an internal function (see \dQuote{Details}).  In
-#'   \code{dqfr()}, options are:
+#'   Specifies evaluation method / internal function (see
+#'   \dQuote{Details}).  Options:
 #'   \describe{
-#'     \item{\code{"broda"}}{default; use \code{dqfr_broda()}, numerical
-#'           inversion of Broda & Paolella (2009)}
-#'     \item{\code{"hillier"}}{use \code{dqfr_A1I1()}, series expression
-#'           of Hillier (2001)}
-#'     \item{\code{"butler"}}{use \code{dqfr_butler()}, saddlepoint
-#'           approximation of Butler & Paolella (2007, 2008)}
+#'     \item{\code{"inversion"}}{default; numerical inversion evaluated with
+#'           \code{\link{dqfr_broda}()} (Broda & Paolella 2009)) or
+#'           \code{\link{pqfr_imhof}()} (Imhof 1961)}
+#'     \item{\code{"series"}}{series expression evaluated with
+#'           \code{\link{dqfr_A1I1}()} (Hillier 2001) or
+#'           \code{\link{pqfr_A1B1}()} (Forchini 2002, 2005)}
+#'     \item{\code{"saddlepoint"}}{saddlepoint approximation evaluated with
+#'           \code{\link{dqfr_butler}()} or \code{\link{pqfr_butler}()}
+#'           (Butler & Paolella 2007, 2008)}
+#'     \item{\code{"davies"}}{\code{pqfr()} only; numerical inversion evaluated
+#'           with \code{\link{pqfr_davies}()} (Davies 1973, 1980) -- this is
+#'           **experimental** and may be removed in the future}
 #'   }
-#'   In \code{pqfr()} (and \code{qqfr()}), options are:
-#'   \describe{
-#'     \item{\code{"imhof"}}{default; use \code{pqfr_imhof()}, numerical
-#'           inversion of Imhof (1961)}
-#'     \item{\code{"davies"}}{use \code{pqfr_davies()}, numerical inversion
-#'           of Davies (1973, 1980) -- this is **experimental** and may be
-#'           removed in the future}
-#'     \item{\code{"forchini"}}{use \code{pqfr_A1B1()}, series expression
-#'           of Forchini (2002, 2005)}
-#'     \item{\code{"butler"}}{use \code{pqfr_butler()}, saddlepoint
-#'           approximation of Butler & Paolella (2007, 2008)}
-#'   }
+#'   Alternatively, method could be specified with author name (\code{"broda"},
+#'   \code{"hillier"}, \code{"butler"} for \code{dqfr()}, and \code{"imhof"},
+#'   \code{"forchini"}, \code{"butler"} for \code{pqfr()}).
 #' @param trim_values
 #'   If \code{TRUE} (default), numerical values outside the mathematically
-#'   permissible support are trimmed in (see \dQuote{Details})
+#'   permissible range are trimmed in (see \dQuote{Details})
 #' @param normalize_spa
 #'   If \code{TRUE} and \code{method == "butler"}, result is normalized so that
 #'   the density integrates to unity (see \dQuote{Details})
@@ -139,9 +136,8 @@
 #'
 #' When \code{return_abserr_attr = TRUE}, an absolute
 #' error bound of numerical evaluation is returned as an attribute; this
-#' feature is currently available with \code{dqfr(..., method = "broda")},
-#' \code{pqfr(..., method = "imhof")}, and \code{qqfr(..., method = "imhof")}
-#' (all default) only.  This error bound is appropriately modified when
+#' feature is currently available with \code{method = "inversion"}
+#' (default) only.  This error bound is appropriately modified when
 #' trimming happens with \code{trim_values} (above) or when
 #' \code{log}/\code{log.p = TRUE}.  See vignette for details
 #' (\code{vignette("qfratio_distr")}).
@@ -235,20 +231,19 @@
 #' qqfr(pres, A, B, mu = mu) # = qs
 #'
 #' ## Various methods for density
-#' dqfr(qs, A, method = "broda")   # default
-#' dqfr(qs, A, method = "hillier") # series; B, mu, Sigma not permitted
-#' ## Saddlepoint approximations (fast but inexact):
-#' dqfr(qs, A, method = "butler")  # 2nd order by default
-#' dqfr(qs, A, method = "butler", normalize_spa = TRUE) # normalized
-#' dqfr(qs, A, method = "butler", normalize_spa = TRUE,
+#' dqfr(qs, A, method = "inversion")   # default; same with "broda"
+#' dqfr(qs, A, method = "series")      # series; B, mu, Sigma not permitted
+#' ## Saddlepoint approximations (fast but inexact); same with "butler":
+#' dqfr(qs, A, method = "saddlepoint") # 2nd order by default
+#' dqfr(qs, A, method = "saddlepoint", normalize_spa = TRUE) # normalized
+#' dqfr(qs, A, method = "saddlepoint", normalize_spa = TRUE,
 #'      order_spa = 1) # 1st order, normalized
 #'
 #' ## Various methods for distribution function
-#' pqfr(qs, A, method = "imhof")    # default
-#' pqfr(qs, A, method = "davies")   # very similar
-#' pqfr(qs, A, method = "forchini") # series expression
-#' pqfr(qs, A, method = "butler")   # saddlepoint approximation (2nd order)
-#' pqfr(qs, A, method = "butler", order_spa = 1) # 1st order
+#' pqfr(qs, A, method = "inversion")   # default; same with "imhof"
+#' pqfr(qs, A, method = "series")      # series expression; same with "forchini"
+#' pqfr(qs, A, method = "saddlepoint") # saddlepoint approximation (2nd order)
+#' pqfr(qs, A, method = "saddlepoint", order_spa = 1) # 1st order
 #'
 #' ## To see error bounds
 #' dqfr(qs, A, return_abserr_attr = TRUE)
@@ -381,12 +376,22 @@ NULL
 #'
 pqfr <- function(quantile, A, B, power = 1, mu = rep.int(0, n), Sigma = diag(n),
                  lower.tail = TRUE, log.p = FALSE,
-                 method = c("imhof", "davies", "forchini", "butler"),
+                 method = c("inversion", "series", "saddlepoint"),
                  trim_values = TRUE, return_abserr_attr = FALSE,
                  tol_zero = .Machine$double.eps * 100,
                  tol_sing = tol_zero,
                  ...) {
-    method <- match.arg(method)
+    all_methods <- c("inversion", "series", "saddlepoint",
+                     "imhof", "davies", "forchini", "butler")
+    if (missing(method)) method <- all_methods
+    method <- match.arg(method, all_methods)
+    if (method == "inversion") {
+        method <- "imhof"
+    } else if (method == "series") {
+        method <- "forchini"
+    } else if (method == "saddlepoint") {
+        method <- "butler"
+    }
     if (method == "davies" &&
         !requireNamespace("CompQuadForm", quietly = TRUE)) {
         stop("Package 'CompQuadForm' is required to use davies method")
@@ -995,12 +1000,22 @@ pqfr_butler <- function(quantile, A, B, mu = rep.int(0, n),
 #' @export
 #'
 dqfr <- function(quantile, A, B, power = 1, mu = rep.int(0, n), Sigma = diag(n),
-                 log = FALSE, method = c("broda", "hillier", "butler"),
+                 log = FALSE, method = c("inversion", "series", "saddlepoint"),
                  trim_values = TRUE, normalize_spa = FALSE,
                  return_abserr_attr = FALSE,
                  tol_zero = .Machine$double.eps * 100,
                  tol_sing = tol_zero, ...) {
-    method <- match.arg(method)
+    all_methods <- c("inversion", "series", "saddlepoint",
+                     "broda", "hillier", "butler")
+    if (missing(method)) method <- all_methods
+    method <- match.arg(method, all_methods)
+    if (method == "inversion") {
+        method <- "broda"
+    } else if (method == "series") {
+        method <- "hillier"
+    } else if (method == "saddlepoint") {
+        method <- "butler"
+    }
     ## If A or B is missing, let it be an identity matrix
     ## If they are given, symmetrize
     if (missing(A)) {
@@ -1152,7 +1167,7 @@ dqfr <- function(quantile, A, B, power = 1, mu = rep.int(0, n), Sigma = diag(n),
     } else {
         if (!iseq(B, In, tol_zero) || !iseq(mu, zeros, tol_zero)) {
             stop("dqfr() does not accommodate B, mu, or Sigma ",
-                 "with method = \"hillier\"")
+                 "with method = \"series\"")
         }
         LA <- eigen(A, symmetric = TRUE, only.values = TRUE)$values
         ans <- sapply(quantile,

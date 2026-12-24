@@ -299,7 +299,7 @@ a recursive algorithm to calculate
 \end{equation}
 by @HillierEtAl2009[@HillierEtAl2014] (see also the main vignette `qfratio`).
 The present package implements this algorithm in
-`pqfr(..., method = "forchini")` (see below).
+`pqfr(..., method = "series")` (see below).
 
 The distribution function has points of nonanalyticity around the eigenvalues
 of $\mathbf{B}^{-1} \mathbf{A}$ (assuming $\mathbf{B}^{-1}$ is invertible)
@@ -435,7 +435,7 @@ $Q = \left( \eta_1 \qfrcchisq{n_1} + \eta_s \qfrcchisq{n_s} \right) /
 As for the above series expression of $F_Q$, these expressions can be
 evaluated by taking a partial sum of the series and using the recursive
 algorithm for $d$.
-`dqfr(..., method = "hillier")` implements this algorithm (see below).
+`dqfr(..., method = "series")` implements this algorithm (see below).
 This is reasonably quick and accurate in small problems, but
 the computational cost can be substantial in large problems.
 
@@ -483,10 +483,10 @@ The package `CompQuadForm` implements these methods in the function `imhof()`
 and `davies()`, respectively (strictly speaking, these are for $1 - F_Q$
 as per Imhof's original result).
 The present package utilizes those functions via
-`pqfr(..., method = "imhof", use_cpp = FALSE)` and
+`pqfr(..., method = "inversion", use_cpp = FALSE)` and
 `pqfr(..., method = "davies")`, respectively (see below).
 For the former method, the present package also has its own `C++` implementation
-used via `pqfr(..., method = "imhof", use_cpp = TRUE)` (default).
+used via `pqfr(..., method = "inversion", use_cpp = TRUE)` (default).
 The numerical inversion can be evaluated fairly quickly on modern computers,
 and the accuracy will be sufficient for most practical purposes with slight
 error in numerical integration.
@@ -540,7 +540,7 @@ with $\mathbf{H} = \mathbf{P}^T \mathbf{B} \mathbf{P} = \left( h_{ij} \right)$
 and $\mathbf{F} = \mathbf{I}_n + u^2 \boldsymbol{\Lambda}^2$.
 
 The above expression can be evaluated with a regular numerical integration
-algorithm, and is implemented in `dqfr(..., method = "broda")` (see below).
+algorithm, and is implemented in `dqfr(..., method = "inversion")` (see below).
 
 
 ## Saddlepoint approximation
@@ -648,7 +648,7 @@ large problems.
 This is expected since the distribution of $X_q$ as a weighted sum
 approaches normality as $n$ increases.
 
-`pqfr(..., method = "butler")` implements this saddlepoint approximation.
+`pqfr(..., method = "saddlepoint")` implements this saddlepoint approximation.
 The second-order approximation is used by default (`order_spa = 2`) (see below).
 
 
@@ -746,8 +746,8 @@ with
 ($\boldsymbol{\Xi}^{-1}$ and $\boldsymbol{\Lambda}$ commute since these are
 diagonal matrices).
 
-`dqfr(..., method = "butler")` implements this saddlepoint approximation
-in a very similar way to `pqfr(..., method = "butler")` (see below).
+`dqfr(..., method = "saddlepoint")` implements this saddlepoint approximation
+in a very similar way to `pqfr(..., method = "saddlepoint")` (see below).
 
 
 
@@ -836,14 +836,14 @@ or accommodate `Sigma`.
 ```{r example_methods, error = TRUE}
 ## Choice from alternative methods
 A <- diag(1:3)
-pqfr(1.5, A, method = "imhof")    # default
+pqfr(1.5, A, method = "inversion")    # default
 pqfr(1.5, A, method = "davies")   # similar
-pqfr(1.5, A, method = "forchini") # series
-pqfr(1.5, A, method = "butler")   # spa
+pqfr(1.5, A, method = "series") # series
+pqfr(1.5, A, method = "saddlepoint")   # spa
 
-dqfr(1.5, A, method = "broda")    # default
-dqfr(1.5, A, method = "hillier")  # series
-dqfr(1.5, A, method = "butler")   # spa
+dqfr(1.5, A, method = "inversion")    # default
+dqfr(1.5, A, method = "series")  # series
+dqfr(1.5, A, method = "saddlepoint")   # spa
 
 ## Not recommended; for diagnostic use only
 qfratio:::pqfr_imhof(1.5, A)
@@ -864,7 +864,7 @@ qfratio:::pqfr_imhof(x, A)
 In principle, `pqfr()` is compatible with `stats:::ks.test()`,
 but care must be exercised as evaluation result may involve non-trivial error.
 It is recommended to inspect error bounds beforehand, using
-`pqfr(..., method = "imhof", return_abserr_attr = TRUE)`.
+`pqfr(..., method = "inversion", return_abserr_attr = TRUE)`.
 In addition, the argument `B` is pre-occupied by the same-named argument
 in `ks.test()`, so it cannot be passed via `...`;
 this means that a typical syntax with non-default `B` should be something like
@@ -898,7 +898,7 @@ ks.test(x, pqfr, A = A, B = B)
 
 ## Series expressions
 ```{r definition_internal_series, eval = FALSE}
-## Used in pqfr(..., method = "forchini")
+## Used in pqfr(..., method = "series")
 pqfr_A1B1 <- function(quantile, A, B, m_ser = 100L, mu = rep.int(0, n),
                       check_convergence = c("relative", "strict_relative",
                                             "absolute", "none"),
@@ -909,7 +909,7 @@ pqfr_A1B1 <- function(quantile, A, B, m_ser = 100L, mu = rep.int(0, n),
                       tol_zero = .Machine$double.eps * 100,
                       tol_sing = tol_zero,
                       thr_margin = 100) { ... }
-## Used in dqfr(..., method = "hillier")
+## Used in dqfr(..., method = "series")
 dqfr_A1I1 <- function(quantile, LA, m_ser = 100L,
                       check_convergence = c("relative", "strict_relative",
                                             "absolute", "none"),
@@ -926,13 +926,13 @@ Most of the arguments are common with those functions.
 
 ```{r example_series_1, error = TRUE}
 A <- diag(1:3)
-pqfr(1.5, A, method = "forchini")
-dqfr(1.5, A, method = "hillier")
+pqfr(1.5, A, method = "series")
+dqfr(1.5, A, method = "series")
 
 B <- diag(sqrt(1:3))
-pqfr(1.5, A, B, method = "forchini")
+pqfr(1.5, A, B, method = "series")
 ## dqfr method does not accommodate B, mu, or Sigma
-dqfr(1.5, A, B, method = "hillier")
+dqfr(1.5, A, B, method = "series")
 ```
 
 
@@ -951,16 +951,16 @@ A <- diag(1:3)
 ## Typically throws two warnings:
 ##   Maximum iteration in hypergeometric function
 ##   and non-convergence of series
-pqfr(1.9999, A, method = "forchini")
+pqfr(1.9999, A, method = "series")
 
 ## More realistic value; expected from symmetry
-pqfr(1.9999, A, method = "imhof")
+pqfr(1.9999, A, method = "inversion")
 ```
 
 
 ## Numerical inversion
 ```{r definition_internal_inversion, eval = FALSE}
-## Used in pqfr(..., method = "imhof") (default)
+## Used in pqfr(..., method = "inversion") (default)
 pqfr_imhof <- function(quantile, A, B, mu = rep.int(0, n),
                        autoscale_args = 1, stop_on_error = TRUE, use_cpp = TRUE,
                        tol_zero = .Machine$double.eps * 100,
@@ -971,7 +971,7 @@ pqfr_davies <- function(quantile, A, B, mu = rep.int(0, n),
                         autoscale_args = 1,
                         tol_zero = .Machine$double.eps * 100,
                         epsabs_p = 1e-4, limit_p = 1e4) { ... }
-## Used in dqfr(..., method = "broda") (default)
+## Used in dqfr(..., method = "inversion") (default)
 dqfr_broda <- function(quantile, A, B, mu = rep.int(0, n),
                        autoscale_args = 1, stop_on_error = TRUE,
                        use_cpp = TRUE, tol_zero = .Machine$double.eps * 100,
@@ -1027,12 +1027,12 @@ relative tolerance `epsrel`.
 A <- diag(1:4)
 
 ## This error bound satisfies "abserr < value * epsrel"
-pqfr(3.9, A, method = "imhof", return_abserr_attr = TRUE,
+pqfr(3.9, A, method = "inversion", return_abserr_attr = TRUE,
      epsabs = 0, epsrel = 1e-6)
 
 ## This one violates "abserr < value * epsrel",
 ## although abserr is a valid error bound
-pqfr(1.2, A, method = "imhof", return_abserr_attr = TRUE,
+pqfr(1.2, A, method = "inversion", return_abserr_attr = TRUE,
      epsabs = 0, epsrel = 1e-6)
 
 ```
@@ -1097,13 +1097,13 @@ dqfr(1.2, diag(1:30), return_abserr_attr = TRUE)
 
 ## Saddlepoint approximation
 ```{r definition_internal_spa, eval = FALSE}
-## Used in pqfr(..., method = "butler")
+## Used in pqfr(..., method = "saddlepoint")
 pqfr_butler <- function(quantile, A, B, mu = rep.int(0, n),
                         order_spa = 2, stop_on_error = FALSE, use_cpp = TRUE,
                         tol_zero = .Machine$double.eps * 100,
                         epsabs_p = .Machine$double.eps ^ (1/2), epsrel_p = 0,
                         maxiter_p = 5000) { ... }
-## Used in dqfr(..., method = "butler")
+## Used in dqfr(..., method = "saddlepoint")
 dqfr_butler <- function(quantile, A, B, mu = rep.int(0, n),
                         order_spa = 2, stop_on_error = FALSE, use_cpp = TRUE,
                         tol_zero = .Machine$double.eps * 100,
@@ -1144,29 +1144,29 @@ the second-order approximation.
 A <- diag(1:3)
 
 ## Default for spa distribution function
-pqfr(1.2, A, method = "butler", order_spa = 2)
+pqfr(1.2, A, method = "saddlepoint", order_spa = 2)
 
 ## First-order spa
-pqfr(1.2, A, method = "butler", order_spa = 1)
+pqfr(1.2, A, method = "saddlepoint", order_spa = 1)
 
 ## More accurate numerical inversion
 pqfr(1.2, A)
 
 
 ## Default for density
-dqfr(1.2, A, method = "butler",
+dqfr(1.2, A, method = "saddlepoint",
      order_spa = 2, normalize_spa = FALSE)
 
 ## First-order
-dqfr(1.2, A, method = "butler",
+dqfr(1.2, A, method = "saddlepoint",
      order_spa = 1, normalize_spa = FALSE)
 
 ## Normalized density, second-order
-dqfr(1.2, A, method = "butler",
+dqfr(1.2, A, method = "saddlepoint",
      order_spa = 2, normalize_spa = TRUE)
 
 ## Normalized density, first-order
-dqfr(1.2, A, method = "butler",
+dqfr(1.2, A, method = "saddlepoint",
      order_spa = 1, normalize_spa = TRUE)
 
 ## More accurate numerical inversion
@@ -1274,7 +1274,7 @@ error bound as follows:
 as $\delta q_{\mathrm{rf}}$
 2. Store that in `pqfr()` at the root as $\delta F$
 3. If $\delta F \neq 0$, calculate the density $f$ and its error bound 
-$\delta f$ at the root using `dqfr(..., method = "broda")`, so that
+$\delta f$ at the root using `dqfr(..., method = "inversion")`, so that
 the conservative slope of the tangent there is $b = \max ( f - \delta f , 0 )$.
 The error $\delta q_{\mathrm{p}}$ in the root arising from `pqfr()` is at most
 $b^{-1} \delta F$.
@@ -1407,11 +1407,11 @@ qseq <- seq.int(0.8, 4.2, length.out = 100)
 
 ## Generate p-value sequences
 ## Warning is expected
-pseq_inv <- pqfr(qseq, A, method = "imhof",
+pseq_inv <- pqfr(qseq, A, method = "inversion",
                  return_abserr_attr = TRUE)
-pseq_ser <- pqfr(qseq, A, method = "forchini",
+pseq_ser <- pqfr(qseq, A, method = "series",
                  check_convergence = FALSE)
-pseq_spa <- pqfr(qseq, A, method = "butler")
+pseq_spa <- pqfr(qseq, A, method = "saddlepoint")
 
 ## Maximum error in numerical inversion;
 ## looks small enough
@@ -1448,11 +1448,11 @@ but is usually the fastest among these methods.
 Next, we compare methods for the probability density:
 ```{r example_profile_density, fig.width = 4, figh.height = 4, error = TRUE}
 ## Generate p-value sequences
-dseq_inv <- dqfr(qseq, A, method = "broda",
+dseq_inv <- dqfr(qseq, A, method = "inversion",
                  return_abserr_attr = TRUE)
-dseq_ser <- dqfr(qseq, A, method = "hillier",
+dseq_ser <- dqfr(qseq, A, method = "series",
                  check_convergence = FALSE)
-dseq_spa <- dqfr(qseq, A, method = "butler")
+dseq_spa <- dqfr(qseq, A, method = "saddlepoint")
 
 ## Maximum error in numerical inversion;
 ## looks small enough
@@ -1492,7 +1492,7 @@ slight computational time, although the normalization may or may not yield
 more accurate results at a particular quantile:
 ```{r example_density_normalize, fig.width = 4, figh.height = 4, error = TRUE}
 ## Normalized saddlepoint approximation density
-dseq_spa_normalized <- dqfr(qseq, A, method = "butler",
+dseq_spa_normalized <- dqfr(qseq, A, method = "saddlepoint",
                             normalize_spa = TRUE)
 all.equal(dseq_inv, dseq_spa_normalized,
           check.attributes = FALSE)
