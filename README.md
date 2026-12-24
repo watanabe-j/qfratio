@@ -178,7 +178,7 @@ plot(avr_rcorA)
 mu <- 1:nv / nv
 Sigma <- diag(runif(nv) * 3)
 (mom_A2B3 <- qfrm(A, B, p = 2, q = 3, mu = mu, Sigma = Sigma,
-                  m = 500, use_cpp = TRUE))
+                  m_ser = 500, use_cpp = TRUE))
 #> 0.510947 with error bound = 0 (two-sided)
 #> Possible range: 0.510947 0.510947
 plot(mom_A2B3)

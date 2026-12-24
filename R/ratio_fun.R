@@ -22,11 +22,11 @@
 #' which necessarily involve truncation errors.  (An exception is when
 #' \code{qfrm()} is used with \eqn{\mathbf{B} = \mathbf{I}_n}{B = I_n} and
 #' \eqn{p} is a positive integer.)  The order of evaluation is specified by
-#' the argument \code{m}; larger \code{m} yields more accuracy at the cost
+#' the argument \code{m_ser}; larger \code{m_ser} yields more accuracy at the cost
 #' of computational memory and time.
 #'
 #' The returned value is a list consisting of the partial sum, the truncated
-#' sequence up to the order specified by \code{m},
+#' sequence up to the order specified by \code{m_ser},
 #' and error bounds corresponding to these (see \dQuote{Values}).  The
 #' \code{print} method only displays the partial sum and its
 #' error bound (when available).  Use \code{plot()} for visual inspection of
@@ -119,7 +119,7 @@
 #'   \code{qfrm()}, when only one is provided, the other is set to the same
 #'   value.  In \code{qfmrm()}, by default, \code{q} equals \code{p/2}
 #'   and \code{r} equals \code{q}.  If unsure, specify all explicitly.
-#' @param m
+#' @param m_ser
 #'   Order of polynomials at which the series expression is truncated.  \eqn{M}
 #'   in Hillier et al. (2009, 2014).
 #' @param mu
@@ -149,7 +149,7 @@
 #' \describe{
 #'   \item{\code{$statistic}}{evaluation result (partial sum, \code{sum(terms)},
 #'                            in case of series evaluation)}
-#'   \item{\code{$terms}}{vector of \eqn{0}th to \eqn{m}th order terms, or same
+#'   \item{\code{$terms}}{vector of \eqn{0}th to \eqn{M}th order terms, or same
 #'                        as \code{statistic} in case of non-series evaluation}
 #'   \item{\code{$error_bound}}{error bound of \code{statistic}, when available}
 #'   \item{\code{$seq_error}}{vector of error bounds corresponding to
@@ -235,8 +235,8 @@
 #' plot(res5)
 #'
 #' # In res5, the error bound didn't converge
-#' # Use larger m to evaluate higher-order terms
-#' plot(print(qfrm(A, B, p = 2, q = 2, mu = mu, Sigma = Sigma, m = 300)))
+#' # Use larger m_ser to evaluate higher-order terms
+#' plot(print(qfrm(A, B, p = 2, q = 2, mu = mu, Sigma = Sigma, m_ser = 300)))
 #'
 #' #################
 #' ## Multiple ratio
@@ -264,7 +264,7 @@
 #' (res5m <- qfmrm(B = D, D = solve(D), p = 2, q = 1, r = 1))
 #' plot(res5m)
 #'
-qfrm <- function(A, B, p = 1, q = p, m = 100L,
+qfrm <- function(A, B, p = 1, q = p, m_ser = 100L,
                  mu = rep.int(0, n), Sigma = diag(n),
                  method = c("series", "integration"),
                  tol_zero = .Machine$double.eps * 100,
@@ -312,7 +312,7 @@ qfrm <- function(A, B, p = 1, q = p, m = 100L,
                      "developed.\n  See documentation for details")
             }
         }
-        return(qfrm(KtAK, KtBK, p, q, m = m, mu = iKmu,
+        return(qfrm(KtAK, KtBK, p, q, m_ser = m_ser, mu = iKmu,
                     tol_zero = tol_zero, tol_sing = tol_sing, ...))
     }
     ## When A == B, partially cancel numerator and denominator, so that
@@ -345,7 +345,7 @@ qfrm <- function(A, B, p = 1, q = p, m = 100L,
             return(do.call(qfrm_integ_npi, arg_list))
         }
     }
-    arg_list[["m"]] <- m
+    arg_list[["m_ser"]] <- m_ser
     arg_list[c("epsabs", "epsrel", "limit")] <- NULL
     if (iseq(B, In, tol_zero) || q == 0) {
         ## When q == 0, B can be replaced by In
@@ -388,7 +388,7 @@ qfrm <- function(A, B, p = 1, q = p, m = 100L,
 #' @export
 #'
 #'
-qfmrm <- function(A, B, D, p = 1, q = p / 2, r = q, m = 100L,
+qfmrm <- function(A, B, D, p = 1, q = p / 2, r = q, m_ser = 100L,
                   mu = rep.int(0, n), Sigma = diag(n),
                   method = c("series", "integration"),
                   tol_zero = .Machine$double.eps * 100,
@@ -436,7 +436,7 @@ qfmrm <- function(A, B, D, p = 1, q = p / 2, r = q, m = 100L,
         n_equals_1 <- n == 1
         if (B_equals_D || A_equals_D || A_equals_B || r_equals_0 ||
             q_equals_0 || n_equals_1) {
-            arg_qfrm <- list(A = A, B = B, p = p, q = q, m = m, mu = mu,
+            arg_qfrm <- list(A = A, B = B, p = p, q = q, m_ser = m_ser, mu = mu,
                              Sigma = Sigma, tol_zero = tol_zero,
                              tol_sing = tol_sing)
             arg_qfrm <- c(arg_qfrm, list(...))
@@ -504,12 +504,12 @@ qfmrm <- function(A, B, D, p = 1, q = p / 2, r = q, m = 100L,
                      "developed.\n  See documentation for details")
             }
         }
-        return(qfmrm(KtAK, KtBK, KtDK, p, q, r, m = m, mu = iKmu,
+        return(qfmrm(KtAK, KtBK, KtDK, p, q, r, m_ser = m_ser, mu = iKmu,
                      tol_zero = tol_zero, tol_sing = tol_sing, ...))
     }
     if (iseq(A, In, tol_zero)) {
-        arg_list <- list(B = B, D = D, p = p, q = q, r = r, m = m, mu = mu,
-                         tol_zero = tol_zero, tol_sing = tol_sing)
+        arg_list <- list(B = B, D = D, p = p, q = q, r = r, m_ser = m_ser,
+                         mu = mu, tol_zero = tol_zero, tol_sing = tol_sing)
         arg_list <- c(arg_list, list(...))
         arg_list[c("error_bound", "alphaA")] <- NULL
         return(do.call(qfmrm_IpBDqr_gen, arg_list))
@@ -535,7 +535,7 @@ qfmrm <- function(A, B, D, p = 1, q = p / 2, r = q, m = 100L,
             return(do.call(qfmrm_integ_npi, arg_list))
         }
     }
-    arg_list[["m"]] <- m
+    arg_list[["m_ser"]] <- m_ser
     arg_list[c("epsabs", "epsrel", "limit")] <- NULL
     if (iseq(D, In, tol_zero)) {
         arg_list["alphaD"] <- NULL
@@ -1161,8 +1161,8 @@ qfpm_ABDpqr_int <- function(A, B, D, p = 1, q = 1, r = 1,
 #' try(qfratio:::qfrm_ApBq_int(A, B, p = 2, q = 2, Sigma = Sigma))
 #'
 #' # In res5 above, the error bound didn't converge
-#' # Use larger m to evaluate higher-order terms
-#' plot(print(qfrm(A, B, p = 2, q = 2, mu = mu, Sigma = Sigma, m = 300)))
+#' # Use larger m_ser to evaluate higher-order terms
+#' plot(print(qfrm(A, B, p = 2, q = 2, mu = mu, Sigma = Sigma, m_ser = 300)))
 #'
 #' ## Expectation of (x^T A x)^2 / (x^T B x) (x^T x) where x ~ N(0, I)
 #' qfmrm(A, B, p = 2, q = 1, r = 1)
@@ -1214,13 +1214,14 @@ NULL
 #'
 #' @rdname qfrm_internal
 #'
-qfrm_ApIq_int <- function(A, p = 1, q = p, m = 100L, mu = rep.int(0, n),
+qfrm_ApIq_int <- function(A, p = 1, q = p, m_ser = 100L, mu = rep.int(0, n),
                           use_cpp = TRUE, exact_method = TRUE,
                           cpp_method = "double", nthreads = 1,
                           tol_zero = .Machine$double.eps * 100,
                           thr_margin = 100) {
     if (!exact_method) use_cpp <- FALSE
     if (!missing(cpp_method)) use_cpp <- TRUE
+    m <- m_ser
     n <- ncol(A)
     stopifnot(
         "A must be a square matrix" = all(c(dim(A)) == n),
@@ -1303,7 +1304,7 @@ qfrm_ApIq_int <- function(A, p = 1, q = p, m = 100L, mu = rep.int(0, n),
 #'
 #' @rdname qfrm_internal
 #'
-qfrm_ApIq_npi <- function(A, p = 1, q = p, m = 100L, mu = rep.int(0, n),
+qfrm_ApIq_npi <- function(A, p = 1, q = p, m_ser = 100L, mu = rep.int(0, n),
                           error_bound = TRUE,
                           check_convergence = c("relative", "strict_relative",
                                                 "absolute", "none"),
@@ -1318,6 +1319,7 @@ qfrm_ApIq_npi <- function(A, p = 1, q = p, m = 100L, mu = rep.int(0, n),
     check_convergence <- match.arg(check_convergence)
     if (!missing(cpp_method)) use_cpp <- TRUE
     cpp_method <- match.arg(cpp_method)
+    m <- m_ser
     n <- ncol(A)
     stopifnot(
         "A must be a square matrix" = all(c(dim(A)) == n),
@@ -1444,7 +1446,7 @@ qfrm_ApIq_npi <- function(A, p = 1, q = p, m = 100L, mu = rep.int(0, n),
 #'
 #' @rdname qfrm_internal
 #'
-qfrm_ApBq_int <- function(A, B, p = 1, q = p, m = 100L, mu = rep.int(0, n),
+qfrm_ApBq_int <- function(A, B, p = 1, q = p, m_ser = 100L, mu = rep.int(0, n),
                           error_bound = TRUE,
                           check_convergence = c("relative", "strict_relative",
                                                 "absolute", "none"),
@@ -1457,6 +1459,7 @@ qfrm_ApBq_int <- function(A, B, p = 1, q = p, m = 100L, mu = rep.int(0, n),
     if (isFALSE(check_convergence)) check_convergence <- "none"
     check_convergence <- match.arg(check_convergence)
     if (!missing(cpp_method)) use_cpp <- TRUE
+    m <- m_ser
     ## If A or B is missing, let it be an identity matrix
     if (missing(A)) {
         if (missing(B)) stop("Provide at least one of A and B")
@@ -1654,7 +1657,7 @@ qfrm_ApBq_int <- function(A, B, p = 1, q = p, m = 100L, mu = rep.int(0, n),
 #'
 #' @rdname qfrm_internal
 #'
-qfrm_ApBq_npi <- function(A, B, p = 1, q = p, m = 100L, mu = rep.int(0, n),
+qfrm_ApBq_npi <- function(A, B, p = 1, q = p, m_ser = 100L, mu = rep.int(0, n),
                           check_convergence = c("relative", "strict_relative",
                                                 "absolute", "none"),
                           use_cpp = TRUE,
@@ -1668,6 +1671,7 @@ qfrm_ApBq_npi <- function(A, B, p = 1, q = p, m = 100L, mu = rep.int(0, n),
     check_convergence <- match.arg(check_convergence)
     if (!missing(cpp_method)) use_cpp <- TRUE
     cpp_method <- match.arg(cpp_method)
+    m <- m_ser
     ## If A or B is missing, let it be an identity matrix
     if (missing(A)) {
         if (missing(B)) stop("Provide at least one of A and B")
@@ -2136,7 +2140,7 @@ qfrm_integ_npi <- function(A, B, p = 0.5, q = p, mu = rep.int(0, n),
 #'
 #' @rdname qfrm_internal
 #'
-qfmrm_ApBIqr_int <- function(A, B, p = 1, q = 1, r = 1, m = 100L,
+qfmrm_ApBIqr_int <- function(A, B, p = 1, q = 1, r = 1, m_ser = 100L,
                              mu = rep.int(0, n),
                              error_bound = TRUE,
                              check_convergence = c("relative",
@@ -2154,6 +2158,7 @@ qfmrm_ApBIqr_int <- function(A, B, p = 1, q = 1, r = 1, m = 100L,
     check_convergence <- match.arg(check_convergence)
     if (!missing(cpp_method)) use_cpp <- TRUE
     cpp_method <- match.arg(cpp_method)
+    m <- m_ser
     ## If A or B is missing, let it be an identity matrix
     if (missing(A)) {
         if (missing(B)) stop("Provide at least one of A and B")
@@ -2383,7 +2388,7 @@ qfmrm_ApBIqr_int <- function(A, B, p = 1, q = 1, r = 1, m = 100L,
 #'
 #' @rdname qfrm_internal
 #'
-qfmrm_ApBIqr_npi <- function(A, B, p = 1, q = 1, r = 1, m = 100L,
+qfmrm_ApBIqr_npi <- function(A, B, p = 1, q = 1, r = 1, m_ser = 100L,
                              mu = rep.int(0, n),
                              check_convergence = c("relative",
                                                    "strict_relative",
@@ -2400,6 +2405,7 @@ qfmrm_ApBIqr_npi <- function(A, B, p = 1, q = 1, r = 1, m = 100L,
     check_convergence <- match.arg(check_convergence)
     if (!missing(cpp_method)) use_cpp <- TRUE
     cpp_method <- match.arg(cpp_method)
+    m <- m_ser
     ## If A or B is missing, let it be an identity matrix
     if (missing(A)) {
         if (missing(B)) stop("Provide at least one of A and B")
@@ -2579,7 +2585,7 @@ qfmrm_ApBIqr_npi <- function(A, B, p = 1, q = 1, r = 1, m = 100L,
 #' @rdname qfrm_internal
 #'
 qfmrm_IpBDqr_gen <- function(B, D, p = 1, q = 1, r = 1, mu = rep.int(0, n),
-                             m = 100L,
+                             m_ser = 100L,
                              check_convergence = c("relative",
                                                    "strict_relative",
                                                    "absolute", "none"),
@@ -2595,6 +2601,7 @@ qfmrm_IpBDqr_gen <- function(B, D, p = 1, q = 1, r = 1, mu = rep.int(0, n),
     check_convergence <- match.arg(check_convergence)
     if (!missing(cpp_method)) use_cpp <- TRUE
     cpp_method <- match.arg(cpp_method)
+    m <- m_ser
     ## If A or B is missing, let it be an identity matrix
     if (missing(B)) {
         if (missing(D)) stop("Provide at least one of B and D")
@@ -2783,7 +2790,7 @@ qfmrm_IpBDqr_gen <- function(B, D, p = 1, q = 1, r = 1, mu = rep.int(0, n),
 #'
 #' @rdname qfrm_internal
 #'
-qfmrm_ApBDqr_int <- function(A, B, D, p = 1, q = 1, r = 1, m = 100L,
+qfmrm_ApBDqr_int <- function(A, B, D, p = 1, q = 1, r = 1, m_ser = 100L,
                              mu = rep.int(0, n),
                              check_convergence = c("relative",
                                                    "strict_relative",
@@ -2800,6 +2807,7 @@ qfmrm_ApBDqr_int <- function(A, B, D, p = 1, q = 1, r = 1, m = 100L,
     check_convergence <- match.arg(check_convergence)
     if (!missing(cpp_method)) use_cpp <- TRUE
     cpp_method <- match.arg(cpp_method)
+    m <- m_ser
     ## If A or B is missing, let it be an identity matrix
     if (missing(A)) {
         if (missing(B)) {
@@ -3003,7 +3011,7 @@ qfmrm_ApBDqr_int <- function(A, B, D, p = 1, q = 1, r = 1, m = 100L,
 #' @rdname qfrm_internal
 #'
 qfmrm_ApBDqr_npi <- function(A, B, D, p = 1, q = 1, r = 1,
-                             m = 100L, mu = rep.int(0, n),
+                             m_ser = 100L, mu = rep.int(0, n),
                              check_convergence = c("relative",
                                                    "strict_relative",
                                                    "absolute", "none"),
@@ -3019,6 +3027,7 @@ qfmrm_ApBDqr_npi <- function(A, B, D, p = 1, q = 1, r = 1,
     check_convergence <- match.arg(check_convergence)
     if (!missing(cpp_method)) use_cpp <- TRUE
     cpp_method <- match.arg(cpp_method)
+    m <- m_ser
     ## If A or B is missing, let it be an identity matrix
     if (missing(A)) {
         if (missing(B)) {

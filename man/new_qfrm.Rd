@@ -51,7 +51,7 @@ the \code{print} and \code{plot} methods.
 The return object is a list of the following elements:
 \describe{
 \item{\code{$statistic}}{evaluation result; \code{sum(terms)}}
-\item{\code{$terms}}{vector of \eqn{0}th to \eqn{m}th order terms}
+\item{\code{$terms}}{vector of \eqn{0}th to \eqn{M}th order terms}
 \item{\code{$error_bound}}{error bound of \code{statistic}}
 \item{\code{$seq_error}}{vector of error bounds corresponding to
 partial sums; \code{cumsum(terms)}}

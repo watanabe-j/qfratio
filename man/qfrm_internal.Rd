@@ -21,7 +21,7 @@ qfrm_ApIq_int(
   A,
   p = 1,
   q = p,
-  m = 100L,
+  m_ser = 100L,
   mu = rep.int(0, n),
   use_cpp = TRUE,
   exact_method = TRUE,
@@ -35,7 +35,7 @@ qfrm_ApIq_npi(
   A,
   p = 1,
   q = p,
-  m = 100L,
+  m_ser = 100L,
   mu = rep.int(0, n),
   error_bound = TRUE,
   check_convergence = c("relative", "strict_relative", "absolute", "none"),
@@ -54,7 +54,7 @@ qfrm_ApBq_int(
   B,
   p = 1,
   q = p,
-  m = 100L,
+  m_ser = 100L,
   mu = rep.int(0, n),
   error_bound = TRUE,
   check_convergence = c("relative", "strict_relative", "absolute", "none"),
@@ -73,7 +73,7 @@ qfrm_ApBq_npi(
   B,
   p = 1,
   q = p,
-  m = 100L,
+  m_ser = 100L,
   mu = rep.int(0, n),
   check_convergence = c("relative", "strict_relative", "absolute", "none"),
   use_cpp = TRUE,
@@ -125,7 +125,7 @@ qfmrm_ApBIqr_int(
   p = 1,
   q = 1,
   r = 1,
-  m = 100L,
+  m_ser = 100L,
   mu = rep.int(0, n),
   error_bound = TRUE,
   check_convergence = c("relative", "strict_relative", "absolute", "none"),
@@ -145,7 +145,7 @@ qfmrm_ApBIqr_npi(
   p = 1,
   q = 1,
   r = 1,
-  m = 100L,
+  m_ser = 100L,
   mu = rep.int(0, n),
   check_convergence = c("relative", "strict_relative", "absolute", "none"),
   use_cpp = TRUE,
@@ -166,7 +166,7 @@ qfmrm_IpBDqr_gen(
   q = 1,
   r = 1,
   mu = rep.int(0, n),
-  m = 100L,
+  m_ser = 100L,
   check_convergence = c("relative", "strict_relative", "absolute", "none"),
   use_cpp = TRUE,
   cpp_method = c("double", "long_double", "coef_wise"),
@@ -186,7 +186,7 @@ qfmrm_ApBDqr_int(
   p = 1,
   q = 1,
   r = 1,
-  m = 100L,
+  m_ser = 100L,
   mu = rep.int(0, n),
   check_convergence = c("relative", "strict_relative", "absolute", "none"),
   use_cpp = TRUE,
@@ -207,7 +207,7 @@ qfmrm_ApBDqr_npi(
   p = 1,
   q = 1,
   r = 1,
-  m = 100L,
+  m_ser = 100L,
   mu = rep.int(0, n),
   check_convergence = c("relative", "strict_relative", "absolute", "none"),
   use_cpp = TRUE,
@@ -266,7 +266,7 @@ automatically symmetrized.}
 \eqn{\mathbf{D}}{D}, respectively.  Should be length-one numeric.  In
 \code{qfmrm_*()}, default values are different from \code{qfmrm()}.}
 
-\item{m}{Order of polynomials at which the series expression is truncated.  \eqn{M}
+\item{m_ser}{Order of polynomials at which the series expression is truncated.  \eqn{M}
 in Hillier et al. (2009, 2014).}
 
 \item{mu}{Mean vector \eqn{\bm{\mu}}{\mu} of \eqn{\mathbf{x}}{x}.  Default zero
@@ -529,8 +529,8 @@ qfrm(A, B, p = 2, q = 2, mu = mu, Sigma = Sigma)
 try(qfratio:::qfrm_ApBq_int(A, B, p = 2, q = 2, Sigma = Sigma))
 
 # In res5 above, the error bound didn't converge
-# Use larger m to evaluate higher-order terms
-plot(print(qfrm(A, B, p = 2, q = 2, mu = mu, Sigma = Sigma, m = 300)))
+# Use larger m_ser to evaluate higher-order terms
+plot(print(qfrm(A, B, p = 2, q = 2, mu = mu, Sigma = Sigma, m_ser = 300)))
 
 ## Expectation of (x^T A x)^2 / (x^T B x) (x^T x) where x ~ N(0, I)
 qfmrm(A, B, p = 2, q = 1, r = 1)

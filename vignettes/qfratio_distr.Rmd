@@ -1302,7 +1302,7 @@ in `mqfr()`:
 A <- diag(1:4)
 B <- diag(sqrt(4:1))
 
-mqfr(c(0, 0.5, 1, 1.5, 2), A, B, mu = rep.int(0, 4), m = 20,
+mqfr(c(0, 0.5, 1, 1.5, 2), A, B, mu = rep.int(0, 4), m_ser = 20,
      return_abserr_attr = TRUE)
 ```
 The error bound is taken from the result of `qfrm()` and can be `NA` when

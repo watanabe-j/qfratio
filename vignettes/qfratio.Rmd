@@ -148,7 +148,7 @@ qfmrm(A, B, D, p = 2, q = 1, r = 1)
 ## with arbitrary mu and Sigma
 mu <- 1:nv / nv
 Sigma <- diag(runif(nv) * 3)
-qfrm(A, B, p = 1, q = 1, mu = mu, Sigma = Sigma, m = 300)
+qfrm(A, B, p = 1, q = 1, mu = mu, Sigma = Sigma, m_ser = 300)
 ```
 
 In each of the above examples, the function
@@ -176,12 +176,12 @@ mqfr(c(0, 0.5, 1, 2), A, B)
 
 ## Expectation of (x^T A x)^1 / (x^T B x)^1 where x ~ N(mu, Sigma)
 ## with arbitrary mu and Sigma
-mqfr(1, A, B, mu = mu, Sigma = Sigma, m = 300)
+mqfr(1, A, B, mu = mu, Sigma = Sigma, m_ser = 300)
 ```
 
 
 You might have wondered what it means by results being "exact" or
-having "error", or about the unexplained argument `m = 300` in the above examples.
+having "error", or about the unexplained argument `m_ser = 300` in the above examples.
 Seeing this requires some excursion into the math involved.
 
 
@@ -429,12 +429,13 @@ the conditions for (5) apply.
 Fortunately, the series are absolutely convergent, so that their partial sums
 up to certain orders typically yield a sufficiently accurate result.
 This is what is done by the `qfrm()` and  `qfmrm()` functions.
-The order of evaluation is determined by the argument `m`; the functions
-calculate the terms from $i = j = k = 0$ to $i + j + k \leq m$ (as $i,j,k$ appear
-in the above summations) and then return an $m + 1$ vector that contains
+The order of evaluation is determined by the argument `m_ser`; the functions
+calculate the terms from $i = j = k = 0$ to $i + j + k \leq m_{\mathrm{ser}}$
+(as $i,j,k$ appear
+in the above summations) and then return an $m_{\mathrm{ser}} + 1$ vector that contains
 sums of the same-order terms, along with other things.
 
-The default is `m = 100`, which sufficed for most of the above examples,
+The default is `m_ser = 100`, which sufficed for most of the above examples,
 but for large problems, the user would want to use a larger value
 (which can be hundreds of thousands for very large problems; see below).
 
@@ -637,7 +638,7 @@ where $\mathbf{x} \sim \qfrmvnorm{\boldsymbol{\mu}}{\boldsymbol{\Sigma}}$.
 
 #### Usage
 ```
-qfrm(A, B, p = 1, q = p, m = 100L,
+qfrm(A, B, p = 1, q = p, m_ser = 100L,
      mu = rep.int(0, n), Sigma = diag(n),
      tol_zero = .Machine$double.eps * 100,
      tol_sing = tol_zero, simplify_ratio = TRUE, ...)
@@ -646,7 +647,7 @@ qfrm(A, B, p = 1, q = p, m = 100L,
 `A` and `B` are the argument matrices; when one is missing, $\mathbf{I}_n$ is
 inserted.
 
-`m` determines the order of evaluation, so will be one of the most important
+`m_ser` determines the order of evaluation, so will be one of the most important
 arguments specified by the user.
 
 `mu` and `Sigma` specify the mean and covariance of $\mathbf{x}$, so by default
@@ -694,7 +695,7 @@ They do the following operations:
 3. Rotate `A`, `B`, and `mu` with the eigenvectors of `B`, to
     - check for the moment existence conditions (above)
     - see whether `A` is co-diagonalized, in which case computation can be simplified
-4. Calculate $d$, $h$, or $\tilde{h}$ up to the order `m` with an internal function
+4. Calculate $d$, $h$, or $\tilde{h}$ up to the order `m_ser` with an internal function
 5. Multiply the result with the appropriate coefficients in (1), (2) or (5) with an internal function
 6. In `qfrm_ApBq_npi()`, the same-order terms in the double series are summed up
 7. Conduct a rough check of numerical convergence
@@ -727,7 +728,7 @@ It works in a way very similar to `qfrm()`, just with the additional arguments
 
 #### Usage
 ```
-qfmrm(A, B, D, p = 1, q = p/2, r = q, m = 100L,
+qfmrm(A, B, D, p = 1, q = p/2, r = q, m_ser = 100L,
       mu = rep.int(0, n), Sigma = diag(n),
       tol_zero = .Machine$double.eps * 100,
       tol_sing = tol_zero, simplify_ratio = TRUE, ...)
@@ -856,13 +857,13 @@ recommended to check for numerical convergence by inspecting the error bound
 and the `plot` method.
 Thus, a recommended workflow is:
 
-1. Use `qfrm()` (or `qfmrm()`) with the desired arguments with a small `m`
-   (perhaps the default `m = 100`), **assigning the result into an object**
+1. Use `qfrm()` (or `qfmrm()`) with the desired arguments with a small `m_ser`
+   (perhaps the default `m_ser = 100`), **assigning the result into an object**
     - This may yield a warning when non-convergence is evident
 2. Inspect the result with the `print` method (or list element access),
    paying attention to the error bound whenever available
 3. Use `plot()` of the object to see if numerical convergence has been reached
-4. If unsatisfied, repeat the cycle with a larger `m`
+4. If unsatisfied, repeat the cycle with a larger `m_ser`
 
 Here are some examples:
 
@@ -931,8 +932,8 @@ res
 
 plot(res) # Non-convergence evident
 
-## Try larger m
-res <- qfrm(A, B, 2, 2, m = 2000)
+## Try larger m_ser
+res <- qfrm(A, B, 2, 2, m_ser = 2000)
 res
 
 plot(res) # Much better
@@ -949,8 +950,8 @@ res
 
 plot(res) # Close to convergence, but still growing
 
-## Try larger m
-res <- qfrm(A, B, 1/2, 1/2, m = 500, tol_conv = sqrt(.Machine$double.eps))
+## Try larger m_ser
+res <- qfrm(A, B, 1/2, 1/2, m_ser = 500, tol_conv = sqrt(.Machine$double.eps))
 res
 
 plot(res) # Better
@@ -1001,12 +1002,12 @@ large_A <- diag(c(1000, rep.int(1, nv - 1)))
 large_B <- diag(c(rep.int(1, nv - 1), 1000))
 large_D <- diag((nv:1) ^ 2)
 
-res <- qfmrm(large_A, large_B, large_D, 1, 1/2, 1/2, m = 500)
+res <- qfmrm(large_A, large_B, large_D, 1, 1/2, 1/2, m_ser = 500)
 res
 
 plot(res) # Far to convergence
 
-## This problem needs much larger m (>5000)
+## This problem needs much larger m_ser (>5000)
 ## taking computational time + memory
 ## (though still manageable with a regular machine in this particular case)
 

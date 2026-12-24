@@ -10,7 +10,7 @@ qfrm(
   B,
   p = 1,
   q = p,
-  m = 100L,
+  m_ser = 100L,
   mu = rep.int(0, n),
   Sigma = diag(n),
   method = c("series", "integration"),
@@ -27,7 +27,7 @@ qfmrm(
   p = 1,
   q = p/2,
   r = q,
-  m = 100L,
+  m_ser = 100L,
   mu = rep.int(0, n),
   Sigma = diag(n),
   method = c("series", "integration"),
@@ -47,7 +47,7 @@ automatically symmetrized.}
 value.  In \code{qfmrm()}, by default, \code{q} equals \code{p/2}
 and \code{r} equals \code{q}.  If unsure, specify all explicitly.}
 
-\item{m}{Order of polynomials at which the series expression is truncated.  \eqn{M}
+\item{m_ser}{Order of polynomials at which the series expression is truncated.  \eqn{M}
 in Hillier et al. (2009, 2014).}
 
 \item{mu}{Mean vector \eqn{\bm{\mu}}{\mu} of \eqn{\mathbf{x}}{x}.  Default zero
@@ -76,7 +76,7 @@ A \code{\link[=new_qfrm]{qfrm}} object consisting of the following:
 \describe{
 \item{\code{$statistic}}{evaluation result (partial sum, \code{sum(terms)},
 in case of series evaluation)}
-\item{\code{$terms}}{vector of \eqn{0}th to \eqn{m}th order terms, or same
+\item{\code{$terms}}{vector of \eqn{0}th to \eqn{M}th order terms, or same
 as \code{statistic} in case of non-series evaluation}
 \item{\code{$error_bound}}{error bound of \code{statistic}, when available}
 \item{\code{$seq_error}}{vector of error bounds corresponding to
@@ -119,11 +119,11 @@ results are typically partial (truncated) sums from these infinite series,
 which necessarily involve truncation errors.  (An exception is when
 \code{qfrm()} is used with \eqn{\mathbf{B} = \mathbf{I}_n}{B = I_n} and
 \eqn{p} is a positive integer.)  The order of evaluation is specified by
-the argument \code{m}; larger \code{m} yields more accuracy at the cost
+the argument \code{m_ser}; larger \code{m_ser} yields more accuracy at the cost
 of computational memory and time.
 
 The returned value is a list consisting of the partial sum, the truncated
-sequence up to the order specified by \code{m},
+sequence up to the order specified by \code{m_ser},
 and error bounds corresponding to these (see \dQuote{Values}).  The
 \code{print} method only displays the partial sum and its
 error bound (when available).  Use \code{plot()} for visual inspection of
@@ -241,8 +241,8 @@ plot(res4)
 plot(res5)
 
 # In res5, the error bound didn't converge
-# Use larger m to evaluate higher-order terms
-plot(print(qfrm(A, B, p = 2, q = 2, mu = mu, Sigma = Sigma, m = 300)))
+# Use larger m_ser to evaluate higher-order terms
+plot(print(qfrm(A, B, p = 2, q = 2, mu = mu, Sigma = Sigma, m_ser = 300)))
 
 #################
 ## Multiple ratio

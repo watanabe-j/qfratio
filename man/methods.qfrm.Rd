@@ -100,14 +100,14 @@ print(res1)
 print(res1, digits = 5)
 print(res1, digits = 10)
 
-## Default plot: ylim too narrow to see the error bound at this m
+## Default plot: ylim too narrow to see the error bound at this m_ser
 plot(res1)
 
 ## With extended ylim
 plot(res1, ylim_f = c(0.8, 1.2), pos_leg = "topleft")
 
-## In this case, it is easy to increase m
-(res2 <- qfrm(A, B, p = 3, mu = mu, m = 200))
+## In this case, it is easy to increase m_ser
+(res2 <- qfrm(A, B, p = 3, mu = mu, m_ser = 200))
 plot(res2)
 
 }
