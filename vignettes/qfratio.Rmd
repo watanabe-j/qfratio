@@ -57,7 +57,7 @@ Distribution-related functionalities are documented in a separate vignette:
 ## Symbols used
 
 - $n$: number of variables
-- $m$: order of evaluation at which infinite series is truncated
+- $m_{\mathrm{ser}}$: order of evaluation at which infinite series is truncated
 - $p, q, r$: exponents of quadratic forms (nonnegative real numbers)
 - $t_1, \dots, t_s$: parameters in generating functions; $s$ here denotes the number of arguments (typically $s = 2$ or $3$)
 - $a$, $d$, $\tilde{d}$, $h$, $\tilde{h}$, $\hat{h}$: coefficients in generating functions defined in text
@@ -192,7 +192,7 @@ Seeing this requires some excursion into the math involved.
 For the above quantities to be well-defined and have finite moments:
 
 - $\mathbf{B}$ (and $\mathbf{D}$) must be nonnegative definite (i.e., has no negative eigenvalues)
-- when $p$ is non-positive-integer, $\mathbf{A}$ must be nonnegative definite as well
+- when $p$ is not a positive integer, $\mathbf{A}$ must be nonnegative definite as well
 
 For the simple ratio, the necessary and sufficient conditions for the moment to
 exist is stated in @BaoKan2013[proposition 1]:
@@ -221,7 +221,7 @@ above [@Watanabe2023cevo].
 However, when both $\mathbf{B}$ and $\mathbf{D}$ are singular and neither of their ranges
 is a subspace of each other, no general existence conditions seem to be known
 in the literature.
-See the documentations for `qfrm` and `qfmrm` for the behaviors when
+See the documentation for `qfrm` and `qfmrm` for the behaviors when
 the existence conditions are not satisfied.
 
 
@@ -451,14 +451,14 @@ A great advantage in the above expressions is that an error bound is available
 for a partial (truncated) sum for the simple ratio, provided that $p$ is a
 positive integer and $\mathbf{B}$ is positive definite.
 By denoting the expression (2) as $M \left( \mathbf{A}, \mathbf{B}, p, q \right)$
-and the partial sum of the same up to $j = m$ as
+and the partial sum of the same up to $j = m_{\mathrm{ser}}$ as
 $\hat{M}_m \left( \mathbf{A}, \mathbf{B}, p, q \right)$, the error bound is
 [@HillierEtAl2014, theorem 7]
 \begin{multline}
   \lvert M \left( \mathbf{A}, \mathbf{B}, p, q \right) - \hat{M}_m \left( \mathbf{A}, \mathbf{B}, p, q \right) \rvert \\
   \leq
-  \frac{ 2^{p - q} \beta_{\mathbf{B}}^{q} p! \qfrGmf{ \frac{n}{2} + p - q } \qfrrf[m+1]{q} }
-        { \qfrGmf{ \frac{n}{2} + p + m + 1 } }
+  \frac{ 2^{p - q} \beta_{\mathbf{B}}^{q} p! \qfrGmf{ \frac{n}{2} + p - q } \qfrrf[m_{\mathrm{ser}}+1]{q} }
+        { \qfrGmf{ \frac{n}{2} + p + m_{\mathrm{ser}} + 1 } }
   \left[
     \frac{
       \exp \left( \frac{ \bar{\boldsymbol{\mu}}^T \bar{\boldsymbol{\mu}} - \boldsymbol{\mu}^T \boldsymbol{\mu} }{2} \right)
@@ -466,7 +466,7 @@ $\hat{M}_m \left( \mathbf{A}, \mathbf{B}, p, q \right)$, the error bound is
     }{
       \det{\beta_{\mathbf{B}} \mathbf{B}}^{\frac{1}{2}}
     }
-    - \sum_{j=0}^{m}
+    - \sum_{j=0}^{m_{\mathrm{ser}}}
     \qfrhhij[p;j]{ \mathbf{A}^+ }{ \mathbf{I}_n - \beta_{\mathbf{B}} \mathbf{B} }
   \right]
   ,
@@ -502,9 +502,9 @@ and $\tilde{d}$ and $\hat{h}$ are coefficients in the following generating funct
 \end{multline}
 
 For the multiple ratio, a similar error bound is available when
-$\mathbf{D} = \mathbf{I}_n$, in addition to $p$ being a positive integer.
+$\mathbf{D} = \mathbf{I}_n$ and $p$ is a positive integer.
 By denoting the expression (4) as $M \left( \mathbf{A}, \mathbf{B}, \mathbf{D}, p, q, r \right)$,
-and the partial sum of (4) up to $j + k = m$ as
+and the partial sum of (4) up to $j + k = m_{\mathrm{ser}}$ as
 $\hat{M}_m \left( \mathbf{A}, \mathbf{B}, \mathbf{D}, p, q, r \right)$, the error bound is
 \begin{equation}
 \begin{aligned}
@@ -512,8 +512,8 @@ $\hat{M}_m \left( \mathbf{A}, \mathbf{B}, \mathbf{D}, p, q, r \right)$, the erro
   \lvert M \left( \mathbf{A}, \mathbf{B}, \mathbf{I}_n, p, q, r \right) - \hat{M}_m \left( \mathbf{A}, \mathbf{B}, \mathbf{I}_n, p, q, r \right) \rvert
   \\ & \quad
   \leq
-  \frac{ 2^{p - q - r} \beta_{\mathbf{B}}^{q} p! \qfrGmf{ \frac{n}{2} + p - q - r } \qfrrf[m+1]{\max \left( q, r \right)} }
-        { \qfrGmf{ \frac{n}{2} + p + m + 1 } }
+  \frac{ 2^{p - q - r} \beta_{\mathbf{B}}^{q} p! \qfrGmf{ \frac{n}{2} + p - q - r } \qfrrf[m_{\mathrm{ser}}+1]{\max \left( q, r \right)} }
+        { \qfrGmf{ \frac{n}{2} + p + m_{\mathrm{ser}} + 1 } }
   \\ & \quad \quad \cdot
   \left[
     \frac{
@@ -522,7 +522,7 @@ $\hat{M}_m \left( \mathbf{A}, \mathbf{B}, \mathbf{D}, p, q, r \right)$, the erro
     }{
       \det{\beta_{\mathbf{B}} \mathbf{B}}^{\frac{1}{2}}
     }
-    - \sum_{k=0}^{m} \sum_{j=0}^{k}
+    - \sum_{k=0}^{m_{\mathrm{ser}}} \sum_{j=0}^{k}
     \qfrhhijk[p;k-j,k]{ \mathbf{A}^+ }{ \mathbf{I}_n - \beta_{\mathbf{B}} \mathbf{B} }{ \mathbf{0}_{n \times n} }
   \right]
   ,
@@ -575,7 +575,7 @@ $\mathbf{G}_{0,0,0} = \tilde{\mathbf{G}}_{0,0,0} = \hat{\mathbf{G}}_{0,0,0} = \m
 $\mathbf{g}_{0,0,0} = \tilde{\mathbf{g}}_{0,0,0} = \hat{\mathbf{g}}_{0,0,0} = \mathbf{0}_n$.
 If any of the indices is negative, the term is treated as $0$.
 
-The recursion for $d$ can be obtained by just inserting $\boldsymbol{\mu} = \mathbf{0}_n$
+The recursion for $d$ can be obtained by inserting $\boldsymbol{\mu} = \mathbf{0}_n$
 (and hence omitting $\mathbf{g}$ altogether) in that for $h$, and
 those for the two-argument versions are by omitting any terms with
 $\mathbf{A}_3$ or $k - 1$ as an index in the corresponding three-argument versions.
@@ -647,8 +647,12 @@ qfrm(A, B, p = 1, q = p, m_ser = 100L,
 `A` and `B` are the argument matrices; when one is missing, $\mathbf{I}_n$ is
 inserted.
 
-`m_ser` determines the order of evaluation, so will be one of the most important
-arguments specified by the user.
+`p` and `q` are the exponents of the numerator and denominator; by default
+`p = q = 1`; when only one is specified, both are set to the same value.
+Specify both when different values are required.
+
+`m_ser` determines the order of evaluation.
+The user might want to specify a larger value for a large problem (see below).
 
 `mu` and `Sigma` specify the mean and covariance of $\mathbf{x}$, so by default
 $\mathbf{x} \sim \qfrmvnorm{\mathbf{0}_n}{\mathbf{I}_n}$.
@@ -673,20 +677,17 @@ recursively with `A`, `B`, and `mu` transformed as described above (and dropping
 
 As the evaluation is based on different series expressions depending on
 whether $\mathbf{B} = \mathbf{I}_n$ or not and whether $p$ is an integer or not,
-the actual calculation is done by one of the following four "internal"
+the actual calculation is done by one of the following four internal
 functions, for which `qfrm()` acts as a switcher:
 
 | Function          | Argument matrices | $p$                        | Expression                                 | Error bound                              | Number of recursions                                         |
 | ---               | ---               | ---                        | ---                                        | ---                                      | ---                                                          |
 | `qfrm_ApIq_int()` | $\mathbf{B} = \mathbf{I}_n$ | *int*eger                  | (5)                                        | Exact\*                                  | $\sim p$                                                     |
-| `qfrm_ApIq_npi()` | $\mathbf{B} = \mathbf{I}_n$ | *n*on-*p*ositive-*i*nteger | (1) (simplified when $\boldsymbol{\mu} = \mathbf{0}_n$) | Available only when $\boldsymbol{\mu} = \mathbf{0}_n$ | $\sim m$ when $\boldsymbol{\mu} = \mathbf{0}_n$; $\sim m^2 / 2$ otherwise |
-| `qfrm_ApBq_int()` | $\mathbf{B}$ arbitrary | *int*eger                  | (2)                                        | Available                                | $\sim (p + 1)m$                                              |
-| `qfrm_ApBq_npi()` | $\mathbf{B}$ arbitrary | *n*on-*p*ositive-*i*nteger | (1)                                        | Unavailable                              | $\sim m^2 / 2$                                               |
+| `qfrm_ApIq_npi()` | $\mathbf{B} = \mathbf{I}_n$ | *n*on-*p*ositive-*i*nteger | (1) (simplified when $\boldsymbol{\mu} = \mathbf{0}_n$) | Available only when $\boldsymbol{\mu} = \mathbf{0}_n$ | $\sim m_{\mathrm{ser}}$ when $\boldsymbol{\mu} = \mathbf{0}_n$; $\sim m_{\mathrm{ser}}^2 / 2$ otherwise |
+| `qfrm_ApBq_int()` | $\mathbf{B}$ arbitrary | *int*eger                  | (2)                                        | Available                                | $\sim (p + 1)m_{\mathrm{ser}}$                                              |
+| `qfrm_ApBq_npi()` | $\mathbf{B}$ arbitrary | *n*on-*p*ositive-*i*nteger | (1)                                        | Unavailable                              | $\sim m_{\mathrm{ser}}^2 / 2$                                               |
 \*: assuming accurate evaluation of the confluent hypergeometric function
 when $\boldsymbol{\mu} \neq \mathbf{0}_n$
-
-These functions are exported into the package namespace so can be directly used
-if necessary.
 
 They do the following operations:
 
@@ -695,7 +696,7 @@ They do the following operations:
 3. Rotate `A`, `B`, and `mu` with the eigenvectors of `B`, to
     - check for the moment existence conditions (above)
     - see whether `A` is co-diagonalized, in which case computation can be simplified
-4. Calculate $d$, $h$, or $\tilde{h}$ up to the order `m_ser` with an internal function
+4. Calculate $d$, $h$, or $\tilde{h}$ up to the order `m_ser` with another internal function
 5. Multiply the result with the appropriate coefficients in (1), (2) or (5) with an internal function
 6. In `qfrm_ApBq_npi()`, the same-order terms in the double series are summed up
 7. Conduct a rough check of numerical convergence
@@ -715,16 +716,16 @@ $\qfrE \left( \frac{\left( \mathbf{x}^T \mathbf{A} \mathbf{x} \right)^p}
 {\left( \mathbf{x}^T \mathbf{B} \mathbf{x} \right)^q\left( \mathbf{x}^T \mathbf{D} \mathbf{x} \right)^r} \right)$,
 where $\mathbf{x} \sim \qfrmvnorm{\boldsymbol{\mu}}{\boldsymbol{\Sigma}}$.
 
-It works in a way very similar to `qfrm()`, just with the additional arguments
-`D` and `r`. The corresponding "internal" functions are:
+It works similarly to `qfrm()`, just with the additional arguments
+`D` and `r`. The corresponding internal functions are:
 
 | Function             | Argument matrices | $p$                        | Expression                                                    | Error bound                              | Number of recursions                                                         |
 | ---                  | ---               | ---                        | ---                                                           | ---                                      | ---                                                                          |
-| `qfmrm_ApBIqr_int()` | $\mathbf{D} = \mathbf{I}_n$ | *int*eger                  | (4) (simplified when $\boldsymbol{\mu} = \mathbf{0}_n$)                    | Available                                | $\sim (p + 1) m$ when $\boldsymbol{\mu} = \mathbf{0}_n$; $\sim (p + 1) m^2 / 2$ otherwise |
-| `qfmrm_ApBIqr_npi()` | $\mathbf{D} = \mathbf{I}_n$ | *n*on-*p*ositive-*i*nteger | (3) (simplified when $\boldsymbol{\mu} = \mathbf{0}_n$)                    | Unavailable                              | $\sim m^2 / 2$ when $\boldsymbol{\mu} = \mathbf{0}_n$; $\sim m^3 / 6$ otherwise           |
-| `qfmrm_IpBDqr_gen()` | $\mathbf{A} = \mathbf{I}_n$ | *gen*eral                  | (4) simplified (when $\boldsymbol{\mu} = \mathbf{0}_n$) or (3) (otherwise) | Unavailable                              | $\sim m^2 / 2$ when $\boldsymbol{\mu} = \mathbf{0}_n$; $\sim m^3 / 6$ otherwise           |
-| `qfmrm_ApBDqr_int()` | Arbitrary         | *int*eger                  | (4)                                                           | Unavailable                              | $\sim (p + 1) m^2 / 2$                                                       |
-| `qfmrm_ApBDqr_npi()` | Arbitrary         | *n*on-*p*ositive-*i*nteger | (3)                                                           | Unavailable                              | $\sim m^3 / 6$                                                               |
+| `qfmrm_ApBIqr_int()` | $\mathbf{D} = \mathbf{I}_n$ | *int*eger                  | (4) (simplified when $\boldsymbol{\mu} = \mathbf{0}_n$)                    | Available                                | $\sim (p + 1) m_{\mathrm{ser}}$ when $\boldsymbol{\mu} = \mathbf{0}_n$; $\sim (p + 1) m_{\mathrm{ser}}^2 / 2$ otherwise |
+| `qfmrm_ApBIqr_npi()` | $\mathbf{D} = \mathbf{I}_n$ | *n*on-*p*ositive-*i*nteger | (3) (simplified when $\boldsymbol{\mu} = \mathbf{0}_n$)                    | Unavailable                              | $\sim m_{\mathrm{ser}}^2 / 2$ when $\boldsymbol{\mu} = \mathbf{0}_n$; $\sim m_{\mathrm{ser}}^3 / 6$ otherwise           |
+| `qfmrm_IpBDqr_gen()` | $\mathbf{A} = \mathbf{I}_n$ | *gen*eral                  | (4) simplified (when $\boldsymbol{\mu} = \mathbf{0}_n$) or (3) (otherwise) | Unavailable                              | $\sim m_{\mathrm{ser}}^2 / 2$ when $\boldsymbol{\mu} = \mathbf{0}_n$; $\sim m_{\mathrm{ser}}^3 / 6$ otherwise           |
+| `qfmrm_ApBDqr_int()` | Arbitrary         | *int*eger                  | (4)                                                           | Unavailable                              | $\sim (p + 1) m_{\mathrm{ser}}^2 / 2$                                                       |
+| `qfmrm_ApBDqr_npi()` | Arbitrary         | *n*on-*p*ositive-*i*nteger | (3)                                                           | Unavailable                              | $\sim m_{\mathrm{ser}}^3 / 6$                                                               |
 
 #### Usage
 ```
@@ -733,7 +734,11 @@ qfmrm(A, B, D, p = 1, q = p/2, r = q, m_ser = 100L,
       tol_zero = .Machine$double.eps * 100,
       tol_sing = tol_zero, simplify_ratio = TRUE, ...)
 ```
-Essentially the same as `qfrm()`.
+The usage is essentially the same as `qfrm()`, but the default behavior for
+the exponents is different, assuming application to correlation coefficient.
+By default, `p = 1` and `q = r = 1/2`; when only `p` is provided, `q = r = p/2`;
+when `p` is missing but `q` or `r` is provided, `p = q + r`.
+When unsure, specify all explicitly.
 
 
 ## `qfm_Ap_int()`, `qfpm_ABpq_int()`, `qfpm_ABDpqr_int()`: *q*uadratic *f*orm (*p*roduct) *m*oment
@@ -749,8 +754,8 @@ where $\mathbf{x} \sim \qfrmvnorm{\boldsymbol{\mu}}{\boldsymbol{\Sigma}}$,
 using the algorithm described in @HillierEtAl2014[sections 3--4].
 The exponents must be positive integers.
 
-In principle, the same algorithm can be applied to a product of more than three
-quadratic forms, but this package has not implemented functions for them.
+In theory, the same algorithm can be applied to a product of more than three
+quadratic forms, but this has not been implemented in the package.
 
 As these expressions only involve finite series, all the results are exact.
 The functions return a `qfpm` object, for which a simple `print` method is defined.
@@ -855,6 +860,8 @@ is involved (see (1), (3) and (4)).
 Unless an exact solution is available (i.e., when using (5)), it is always
 recommended to check for numerical convergence by inspecting the error bound
 and the `plot` method.
+Ideally the functions could choose a required `m_ser` given a desired accuracy,
+but this has not been implemented in the package.
 Thus, a recommended workflow is:
 
 1. Use `qfrm()` (or `qfmrm()`) with the desired arguments with a small `m_ser`
@@ -982,7 +989,7 @@ rather than relative magnitude
 ## Computational cost
 
 The computational cost for the recursive algorithms increases drastically
-with the order of evaluation $m$.
+with the order of evaluation $m_{\mathrm{ser}}$.
 An approximate number of recursions required in each function is listed
 in the tables for `qfrm` and `qfmrm` functions above;
 the computational memory and time increase at least proportionally

@@ -22,8 +22,8 @@
 #' which necessarily involve truncation errors.  (An exception is when
 #' \code{qfrm()} is used with \eqn{\mathbf{B} = \mathbf{I}_n}{B = I_n} and
 #' \eqn{p} is a positive integer.)  The order of evaluation is specified by
-#' the argument \code{m_ser}; larger \code{m_ser} yields more accuracy at the cost
-#' of computational memory and time.
+#' the argument \code{m_ser}; larger \code{m_ser} yields more accuracy at
+#' the cost of computational memory and time.
 #'
 #' The returned value is a list consisting of the partial sum, the truncated
 #' sequence up to the order specified by \code{m_ser},
