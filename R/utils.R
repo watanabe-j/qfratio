@@ -376,7 +376,8 @@ gen_eig <- function(A, B, eigB = eigen(B, symmetric = TRUE),
             warning("Last term is >",
                     sprintf("%.1e", tol_conv),
                     if (!check_abs) " times as large as the series",
-                    ",\n  suggesting non-convergence. Consider using larger m")
+                    ",\n  suggesting non-convergence. Consider using larger ",
+                    "m_ser")
         }
     }
     invisible(NULL)
