@@ -8,27 +8,40 @@
 [![R-CMD-check](https://github.com/watanabe-j/qfratio/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/watanabe-j/qfratio/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
-This package provides functions to evaluate moments of ratios (and
-products) of quadratic forms in normal variables, specifically using
-recursive algorithms developed by Bao and Kan ([2013](#ref-BaoKan2013))
-and Hillier et al. ([2014](#ref-HillierEtAl2014)). Generating functions
-for these moments are closely related to the top-order zonal and
-invariant polynomials of matrix arguments. It also provides some
-functions to evaluate distribution and density functions of simple
-ratios of quadratic forms in normal variables using several methods from
-Imhof ([1961](#ref-Imhof1961)), Hillier ([2001](#ref-Hillier2001)),
-Forchini ([2002](#ref-Forchini2002), [2005](#ref-Forchini2005)), Butler
-and Paolella ([2008](#ref-ButlerPaolella2008)), and Broda and Paolella
+This package provides functionalities for evaluating probability
+distributions and moments of ratios of quadratic forms in normal
+variables. Distribution-related functionalities involve evaluation of
+density, distribution function, quantile function, and random
+generation, whose usage mimics that of regular distribution-related
+functions, e.g., `dnorm()` (see below). A few different algorithms are
+available for the density and distribution functions, including the
+methods of Imhof ([1961](#ref-Imhof1961)), Hillier
+([2001](#ref-Hillier2001)), Forchini ([2002](#ref-Forchini2002),
+[2005](#ref-Forchini2005)), Butler and Paolella
+([2008](#ref-ButlerPaolella2008)), and Broda and Paolella
 ([2009](#ref-BrodaPaolella2009)).
+
+The moment evaluation can be done using series expressions (default) or
+numerical integration; the former is based on the recursive algorithms
+of Bao and Kan ([2013](#ref-BaoKan2013)) and Hillier et al.
+([2014](#ref-HillierEtAl2014)). This functionality accommodates both
+simple ratios with one denominator quadratic form and multiple ratios
+with two denominator quadratic forms (e.g., correlation coefficient of
+linearly dependent variables; see below). The series expressions have
+theoretical connections to the top-order zonal and invariant polynomials
+of matrix arguments ([Smith, 1989](#ref-Smith1989),
+[1993](#ref-Smith1993)).
 
 There exist a couple of `Matlab` programs developed by Raymond Kan
 (available from <https://www-2.rotman.utoronto.ca/~kan/>) for evaluating
-the moments, but this `R` package is an independent project (not a fork
-or translation) and has different functionalities, including evaluation
-of moments of multiple ratios of a particular form and scaling to avoid
-numerical overflow. This has originally been developed for a biological
-application, specifically for evaluating average evolvability measures
-in evolutionary quantitative genetics ([Watanabe,
+the moments of the simple ratio, but the implementation in this `R`
+package is independent of them (not a fork or translation) and has more
+functionalities, including evaluation of moments of multiple ratios of a
+particular form and internal scaling algorithms to avoid numerical
+overflow. Many of the distribution-related functionalities are new to
+`R`. This project was originally developed for a biological application,
+specifically for evaluating average evolvability measures in
+evolutionary quantitative genetics ([Watanabe,
 2023](#ref-Watanabe2023cevo)), but can be used for a broader class of
 statistics.
 
@@ -55,6 +68,16 @@ devtools::install_github("watanabe-j/qfratio", dependencies = TRUE, build_vignet
 
 ## Minimal installation:
 # devtools::install_github("watanabe-j/qfratio")
+
+## Note 2026-12-29 ##
+## tidyverse developers insist devtools::install_github() is deprecated and
+## we should use pak::pkg_install() instead.  To build vignettes with that,
+## we need to set the undocumented (!) option "pkg.build_vignettes" to TRUE.
+## If you wish this super professional approach:
+# install.packages("pak")
+# options(pkg.build_vignettes = TRUE)
+# pak::pkg_install("watanabe-j/qfratio", dependencies = TRUE)
+## Let's see how long this approach remains alive
 ```
 
 ### Dependencies
@@ -65,7 +88,7 @@ devtools::install_github("watanabe-j/qfratio", dependencies = TRUE, build_vignet
               knitr, rmarkdown
 
 If installing from source, you also need [`pandoc`](https://pandoc.org)
-for correctly building the vignette. For `pandoc < 2.11`,
+for correctly building the vignettes. For `pandoc < 2.11`,
 `pandoc-citeproc` is required as well. (Never mind if you use `RStudio`,
 which appears to have them bundled.)
 
