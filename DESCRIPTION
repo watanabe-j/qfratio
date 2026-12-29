@@ -1,8 +1,8 @@
 Package: qfratio
 Type: Package
-Title: Moments and Distributions of Ratios of Quadratic Forms Using Recursion
+Title: Distributions and Moments of Ratios of Quadratic Forms
 Version: 1.1.2.9000
-Date: 2026-12-28
+Date: 2026-12-29
 Authors@R: c(person("Junya", "Watanabe",
                     email = "Junya.Watanabe@vetmeduni.ac.at",
                     role = c("aut", "cre", "cph"),
@@ -19,17 +19,19 @@ Authors@R: c(person("Junya", "Watanabe",
                     comment = "Author of bundled C codes from GSL"),
              person("Free Software Foundation, Inc.", role = "cph",
                     comment = "Copyright holder of some bundled scripts"))
-Description: Evaluates moments of ratios (and products) of quadratic forms
-    in normal variables, specifically using recursive algorithms developed by
-    Bao and Kan (2013) <doi:10.1016/j.jmva.2013.03.002> and Hillier et al.
-    (2014) <doi:10.1017/S0266466613000364>. Also provides distribution,
-    quantile, and probability density functions of simple ratios of quadratic
-    forms in normal variables with several algorithms. Originally developed as
-    a supplement to Watanabe (2023) <doi:10.1007/s00285-023-01930-8> for
-    evaluating average evolvability measures in evolutionary quantitative
-    genetics, but can be used for a broader class of statistics. Generating 
-    functions for these moments are also closely related to the top-order zonal
-    and invariant polynomials of matrix arguments.
+Description: Provides density, distribution function, quantile function, random
+    generation, and moments for ratios of quadratic forms in normal variables.
+    Accommodates argument matrices, mean, and covariance of arbitrary
+    structures. Density and distribution functions can be evaluated with
+    numerical inversion, series expression, or saddlepoint approximation.
+    Moment evaluation is primarily based on series expression using recursive
+    algorithms of Bao and Kan (2013) <doi:10.1016/j.jmva.2013.03.002> and
+    Hillier et al. (2014) <doi:10.1017/S0266466613000364>, but numerical
+    integration method is also implemented. Moments of multiple ratios with
+    two denominator quadratic forms with possibly different exponents can
+    also be evaluated. Originally developed as a supplement to Watanabe (2023)
+    <doi:10.1007/s00285-023-01930-8> for application in evolutionary biology,
+    but can be used for a broader class of statistics.
 License: GPL (>= 3)
 URL: https://github.com/watanabe-j/qfratio
 BugReports: https://github.com/watanabe-j/qfratio/issues

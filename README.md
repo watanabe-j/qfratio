@@ -1,7 +1,7 @@
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
-# qfratio: R Package for Moments and Distributions of Ratios of Quadratic Forms
+# qfratio: R Package for Distributions and Moments of Ratios of Quadratic Forms
 
 <!-- badges: start -->
 

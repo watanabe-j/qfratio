@@ -20,7 +20,7 @@ require(qfratio)
 set.seed(64501)
 ```
 
-# qfratio: R Package for Moments and Distributions of Ratios of Quadratic Forms
+# qfratio: R Package for Distributions and Moments of Ratios of Quadratic Forms
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/watanabe-j/qfratio/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/watanabe-j/qfratio/actions/workflows/R-CMD-check.yaml)

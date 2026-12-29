@@ -1,35 +1,74 @@
 ## Documentation of the package
-#' qfratio: Moments and Distributions of Ratios of Quadratic Forms
+#' qfratio: Distributions and Moments of Ratios of Quadratic Forms
 #'
-#' This package is for evaluating moments of ratios (and products) of quadratic
-#' forms in normal variables, specifically using recursive algorithms developed
-#' by Bao et al. (2013) and Hillier et al. (2014) (see also Smith, 1989, 1993;
-#' Hillier et al., 2009).  It also provides some functions to evaluate
-#' distribution, quantile, and probability density functions of simple ratios
-#' of quadratic forms in normal variables using several algorithms.  It was
-#' originally developed as a supplement to Watanabe (2023) for evaluating
-#' average evolvability measures in evolutionary quantitative genetics,
-#' but can be used for a broader class of statistics.
+#' This package provides functionalities for evaluating probability
+#' distributions and moments of ratios of quadratic forms in normal
+#' variables.  Distribution-related functionalities involve evaluation of
+#' density, distribution function, quantile function, and random
+#' generation.  Moment-related functionalities accommodate both simple ratios
+#' with one denominator quadratic form and multiple ratios with two denominator
+#' quadratic forms (e.g., correlation coefficient of linearly dependent
+#' variables).  The package was originally developed as a supplement to
+#' Watanabe (2023) for evaluating average evolvability measures in evolutionary
+#' quantitative genetics, but can be used for a broader class of
+#' statistics.
 #'
-#' The primary front-end functions of this package are
-#' \code{\link{qfrm}()} and \code{\link{qfmrm}()} for evaluating moments of
-#' ratios of quadratic forms.  These pass arguments to one of the several
-#' internal functions which do actual calculations,
-#' depending on the argument matrices and exponents.  In addition, there are
-#' a few functions to calculate moments of products
-#' of quadratic forms (integer exponents only; \code{\link{qfpm}}).
+#' There are distribution-related functions which follow the regular naming
+#' convention: \code{\link{dqfr}()} for density, \code{\link{pqfr}()} for
+#' distribution function, \code{\link{qqfr}()} for quantile function,
+#' \code{\link{rqfr}()} for random generation, and \code{\link{mqfr}()} for
+#' moments.  They concern the ratio
+#' \eqn{\left( \frac{ \mathbf{x^{\mathit{T}} A x} }{
+#'                    \mathbf{x^{\mathit{T}} B x} } \right) ^ p
+#' }{ ((x^T A x) / (x^T B x))^p }, where
+#' \eqn{\mathbf{x} \sim N_n(\bm{\mu}, \mathbf{\Sigma})}{x ~ N_n(\mu, \Sigma)}.
+#' (\code{rqfr()} in addition accommodates potentially different exponents
+#' for the numerator and denominator.)  The user is to provide two
+#' arbitrarily structured square matrices \eqn{\mathbf{A}}{A} and
+#' \eqn{\mathbf{B}}{B}, and optionally the mean vector \eqn{\bm{\mu}}{\mu} and
+#' covariance matrix \eqn{\mathbf{\Sigma}}{\Sigma}.
+#'
+#' A few evaluation algorithms are available within \code{dqfr()} and
+#' \code{pqfr()}, including the numerical inversion (Imhof 1961; Broda &
+#' Paolella 2009), series expression (Hillier 2001; Forchini 2005), and
+#' saddlepoint approximation (Butler & Paolella 2008).
+#'
+#' The moment evaluation can be done by either series expression (Bao & Kan
+#' 2013; Hillier et al. 2014) or numerical integration (Bao & Kan 2013).  As
+#' the former method typically requires careful check of convergence, there is a
+#' dedicated function \code{\link{qfrm}()} that returns a structured
+#' \code{\link[=new_qfrm]{qfrm}} object designed for evaluation of error
+#' bound and visual inspection via
+#' \code{\link[=plot.qfrm]{plot}()}.  Technically, this function accommodates
+#' a slightly broader class of statistic with potentially different exponents
+#' between the numerator and denominator, i.e.,
+#' \eqn{ \mathrm{E} \left(
+#'   \frac{(\mathbf{x^\mathit{T} A x})^p }{(\mathbf{x^\mathit{T} B x})^q}
+#'   \right) }{E( (x^T A x)^p / (x^T B x)^q )}.
+#'
+#' Both methods for moment evaluation can be extended to multiple ratios of
+#' the following form:
+#' \eqn{ \mathrm{E} \left(
+#'   \frac{(\mathbf{x^\mathit{T} A x})^p }
+#'        {(\mathbf{x^\mathit{T} B x})^q (\mathbf{x^\mathit{T} D x})^r}
+#'   \right) }{E( (x^T A x)^p / ( (x^T B x)^q (x^T D x)^r ) )}.  This moment
+#' is handled by \code{\link{qfmrm}()}.  (Historically, one of the
+#' motivations for developing this package is to evaluate moments of
+#' correlation coefficients between linearly dependent variables in this form,
+#' where \eqn{q = r = p/2} and
+#' \eqn{\mathbf{A} = \mathbf{B}^{1/2} \mathbf{D}^{1/2}
+#' }{A = B^(1/2) D^(1/2)}.  This is why the package has such a specialized
+#' functionality.)  In addition, there are a few functions to calculate moments
+#' of products of quadratic forms using the same theory (Hillier et al. 2014)
+#' (integer exponents only; \code{\link{qfpm}}).
 #'
 #' There are many internal functions for calculating coefficients in
-#' power-series expansion of generating functions for these moments
+#' power-series expansion of generating functions for the moments
 #' (\code{\link{d1_i}}, \code{\link{d2_ij}}, \code{\link{d3_ijk}},
 #' \code{\link{dtil2_pq}}) using \dQuote{super-short} recursions
 #' (Bao and Kan, 2013; Hillier et al. 2014).  Some of these coefficients are
 #' related to the top-order zonal and invariant
 #' polynomials of matrix arguments.
-#'
-#' The package also has some functions to evaluate distribution, quantile, and
-#' density functions of simple ratios of quadratic forms: \code{\link{pqfr}()},
-#' \code{\link{qqfr}()}, and \code{\link{dqfr}()}.
 #'
 #' See package vignettes (\code{vignette("qfratio")} and
 #' \code{vignette("qfratio_distr")}) for more details.
@@ -44,24 +83,34 @@
 #'   229--245.
 #'   \doi{10.1016/j.jmva.2013.03.002}.
 #'
-#' Hillier, G., Kan, R. and Wang, X. (2009) Computationally efficient recursions
-#'   for top-order invariant polynomials with applications.
-#'   *Econometric Theory*, **25**, 211--242.
-#'   \doi{10.1017/S0266466608090075}.
+#' Broda, S. and Paolella, M. S. (2009) Evaluating the density of ratios of
+#'   noncentral quadratic forms in normal variables.
+#'   *Computational Statistics and Data Analysis*, **53**, 1264--1270.
+#'   \doi{10.1016/j.csda.2008.10.035}
+#'
+#' Butler, R. W. and Paolella, M. S. (2008) Uniform saddlepoint approximations
+#'   for ratios of quadratic forms. *Bernoulli*, **14**, 140--154.
+#'   \doi{10.3150/07-BEJ6169}
+#'
+#' Forchini, G. (2005) The distribution of a ratio of quadratic forms in
+#'   noncentral normal variables.
+#'   *Communications in Statistics---Theory and Methods*, **34**, 999--1008.
+#'   \doi{10.1081/STA-200056855}.
+#'
+#' Hillier, G. (2001) The density of quadratic form in a vector uniformly
+#'   distributed on the \eqn{n}-sphere.
+#'   *Econometric Theory*, **17**, 1--28.
+#'   \doi{10.1017/S026646660117101X}.
 #'
 #' Hillier, G., Kan, R. and Wang, X. (2014) Generating functions and
 #'   short recursions, with applications to the moments of quadratic forms
 #'   in noncentral normal vectors. *Econometric Theory*, **30**, 436--473.
 #'   \doi{10.1017/S0266466613000364}.
 #'
-#' Smith, M. D. (1989) On the expectation of a ratio of quadratic forms
-#'   in normal variables. *Journal of Multivariate Analysis*, **31**, 244--257.
-#'   \doi{10.1016/0047-259X(89)90065-1}.
-#'
-#' Smith, M. D. (1993) Expectations of ratios of quadratic forms in normal
-#'   variables: evaluating some top-order invariant polynomials.
-#'   *Australian Journal of Statistics*, **35**, 271--282.
-#'   \doi{10.1111/j.1467-842X.1993.tb01335.x}.
+#' Imhof, J. P. (1961) Computing the distribution of quadratic forms in normal
+#'   variables.
+#'   *Biometrika*, **48**, 419--426.
+#'   \doi{10.1093/biomet/48.3-4.419}.
 #'
 #' Watanabe, J. (2023) Exact expressions and numerical evaluation of average
 #'   evolvability measures for characterizing and comparing **G** matrices.
@@ -69,18 +118,17 @@
 #'   \doi{10.1007/s00285-023-01930-8}.
 #'
 #' @seealso
-#'   \code{\link{qfrm}}: Moment of ratio of quadratic forms
+#'   \code{\link{dqfr}}: Probability distribution of ratio of quadratic forms
+#'
+#'   \code{\link{rqfr}}: Random generation of ratio/product of
+#'                       quadratic forms
+#'
+#'   \code{\link{qfrm}}: Moment of simple and multiple ratios of quadratic forms
 #'
 #'   \code{\link{qfpm}}: Moment of product of quadratic forms
 #'
-#'   \code{\link{rqfr}}: Monte Carlo sampling of ratio/product of
-#'                       quadratic forms
-#'
-#'   \code{\link{dqfr}}: Probability distribution of simple ratio of
-#'                       quadratic forms
-#'
 #' @examples
-#' ## Symmetric matrices
+#' ## Prepare arbitrary symmetric matrices and parameters
 #' nv <- 4
 #' A <- diag(nv:1)
 #' B <- diag(sqrt(1:nv))
@@ -88,6 +136,18 @@
 #' mu <- nv:1 / nv
 #' Sigma <- matrix(0.5, nv, nv)
 #' diag(Sigma) <- 1
+#'
+#' ## Distribution and quantile functions, and density of
+#' ## (x^T A x) / (x^T B x), where x ~ N(0, I) (default)
+#' quantiles <- 0:nv + 0.5
+#' (probs <- pqfr(quantiles, A, B))
+#' qqfr(probs, A, B)     # p = 1 yields maximum of ratio
+#' dqfr(quantiles, A, B)
+#'
+#' ## Any of above can have arbitrary mean and covariance for x
+#' (probs2 <- pqfr(quantiles, A, B, mu = mu, Sigma = Sigma))
+#' qqfr(probs2, A, B, mu = mu, Sigma = Sigma)
+#' dqfr(quantiles, A, B, mu = mu, Sigma = Sigma)
 #'
 #' ## Expectation of (x^T A x)^2 / (x^T x)^2 where x ~ N(0, I)
 #' qfrm(A, p = 2)
@@ -121,13 +181,6 @@
 #' qfpm_ABDpqr_int(A, B, D, 1, 1, 1, mu = mu)
 #' ## A Monte Carlo mean
 #' mean(rqfp(1000, A = A, B = B, D = D, p = 1, q = 1, r = 1, mu = mu))
-#'
-#' ## Distribution and quantile functions,
-#' ## and density of (x^T A x) / (x^T B x)
-#' quantiles <- 0:nv + 0.5
-#' (probs <- pqfr(quantiles, A, B))
-#' qqfr(probs, A, B)     # p = 1 yields maximum of ratio
-#' dqfr(quantiles, A, B)
 #'
 #' @keywords internal
 #'
