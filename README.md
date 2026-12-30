@@ -40,9 +40,9 @@ functionalities, including evaluation of moments of multiple ratios of a
 particular form and internal scaling algorithms to avoid numerical
 overflow. Many of the distribution-related functionalities are new to
 `R`. This project was originally developed for a biological application,
-specifically for evaluating average evolvability measures in
-evolutionary quantitative genetics ([Watanabe,
-2023](#ref-Watanabe2023cevo)), but can be used for a broader class of
+specifically for analysis of evolvability measures in evolutionary
+quantitative genetics ([Watanabe, 2023](#ref-Watanabe2023cevo),
+[2024](#ref-Watanabe2024evol_qf)), but can be used fo a broader class of
 statistics.
 
 ## Installation
@@ -70,7 +70,7 @@ devtools::install_github("watanabe-j/qfratio", dependencies = TRUE, build_vignet
 # devtools::install_github("watanabe-j/qfratio")
 
 ## Note 2026-12-29 ##
-## tidyverse developers insist devtools::install_github() is deprecated and
+## devtools insists devtools::install_github() is deprecated and
 ## we should use pak::pkg_install() instead.  To build vignettes with that,
 ## we need to set the undocumented (!) option "pkg.build_vignettes" to TRUE.
 ## If you wish this super professional approach:
@@ -94,136 +94,34 @@ which appears to have them bundled.)
 
 ## Examples
 
-This package has two major functionalities: evaluating moments and
-distribution function of ratios of quadratic forms in normal variables.
-
-### Moments
-
-This functionality concerns evaluation of the following moments:
-$\mathrm{E} \left( \left( \mathbf{x}^T \mathbf{A} \mathbf{x} \right)^p /
-\left( \mathbf{x}^T \mathbf{B} \mathbf{x} \right)^q \right)$ and
-$\mathrm{E} \left( \left( \mathbf{x}^T \mathbf{A} \mathbf{x} \right)^p /
-\left( \mathbf{x}^T \mathbf{B} \mathbf{x} \right)^q
-\left( \mathbf{x}^T \mathbf{D} \mathbf{x} \right)^r \right)$, where
-$\mathbf{x} \sim N_n \left(\boldsymbol{\mu}, \boldsymbol{\Sigma}\right)$.
-
-These quantities are evaluated by `qfrm(A, B, p, q, ...)` and
-`qfmrm(A, B, D, p, q, r, ...)`. Because they are evaluated as partial
-sums of infinite series ([Smith, 1989](#ref-Smith1989),
-[1993](#ref-Smith1993); [Hillier et al., 2009](#ref-HillierEtAl2009),
-[2014](#ref-HillierEtAl2014); [Bao and Kan, 2013](#ref-BaoKan2013)), the
-evaluation results come with an error bound (where available), and a
-`plot` method is defined for inspecting numerical convergence.
-
-``` r
-## Simple matrices
-nv <- 4
-A <- diag(1:nv)
-B <- diag(sqrt(nv:1))
-
-## Expectation of (x^T A x)^2 / (x^T x)^2 where x ~ N(0, I)
-qfrm(A, p = 2)
-#> 6.666667
-#> This value is exact
-
-## Compare with Monte Carlo mean
-mean(rqfr(1000, A = A, p = 2))
-#> [1] 6.641507
-
-## Expectation of (x^T A x)^1/2 / (x^T x)^1/2
-(mom_A0.5 <- qfrm(A, p = 1/2))
-#> 1.567224 with error bound = -6.335806e-19 (one-sided)
-#> Possible range: 1.567224 1.567224
-
-## Monte Carlo mean
-mean(rqfr(1000, A = A, p = 1/2))
-#> [1] 1.569643
-
-plot(mom_A0.5)
-```
-
-<img src="man/figures/README-examples-1.png" alt="" width="100%" />
-
-``` r
-
-## Expectation of (x^T x) / (x^T A^-1 x)
-##   = "average conditional evolvability"
-(avr_cevoA <- qfrm(diag(nv), solve(A)))
-#> 2.11678 with error bound = 2.775558e-15 (one-sided)
-#> Possible range: 2.11678 2.11678
-
-mean(rqfr(1000, A = diag(nv), B = solve(A), p = 1))
-#> [1] 2.071851
-plot(avr_cevoA)
-```
-
-<img src="man/figures/README-examples-2.png" alt="" width="100%" />
-
-``` r
-
-## Expectation of (x^T x)^2 / (x^T A x) (x^T A^-1 x)
-##   = "average autonomy"
-(avr_autoA <- qfmrm(diag(nv), A, solve(A), p = 2, q = 1, r = 1))
-#> 0.8416553
-#> Error bound unavailable; recommended to inspect plot() of this object
-
-mean(rqfmr(1000, A = diag(nv), B = A, D = solve(A), p = 2, q = 1, r = 1))
-#> [1] 0.8377911
-plot(avr_autoA)
-```
-
-<img src="man/figures/README-examples-3.png" alt="" width="100%" />
-
-``` r
-
-## Expectation of (x^T A B x) / ((x^T A^2 x) (x^T B^2 x))^1/2
-##   = "average response correlation"
-## whose Monte Carlo evaluation is called the "random skewers" analysis,
-## while this is essentially an analytic solution (with slight truncation error)
-(avr_rcorA <- qfmrm(crossprod(A, B), crossprod(A), crossprod(B),
-                    p = 1, q = 1/2, r = 1/2))
-#> 0.8462192
-#> Error bound unavailable; recommended to inspect plot() of this object
-
-mean(rqfmr(1000, A = crossprod(A, B), B = crossprod(A), D = crossprod(B),
-           p = 1, q = 1/2, r = 1/2))
-#> [1] 0.8467811
-plot(avr_rcorA)
-```
-
-<img src="man/figures/README-examples-4.png" alt="" width="100%" />
-
-``` r
-
-
-## More complex (but arbitrary) example
-## Expectation of (x^T A x)^2 / (x^T B x)^3 where x ~ N(mu, Sigma)
-mu <- 1:nv / nv
-Sigma <- diag(runif(nv) * 3)
-(mom_A2B3 <- qfrm(A, B, p = 2, q = 3, mu = mu, Sigma = Sigma,
-                  m_ser = 500, use_cpp = TRUE))
-#> 0.510947 with error bound = 0 (two-sided)
-#> Possible range: 0.510947 0.510947
-plot(mom_A2B3)
-```
-
-<img src="man/figures/README-examples-5.png" alt="" width="100%" />
-
 ### Distributions
 
-This functionality concerns evaluation of the (cumulative) distribution
-function, probability density, and quantiles of
+The main functionality of this package is evaluation of the probability
+density, (cumulative) distribution function, quantile function, random
+generation, and moments of (power of) the ratio
 $\left( \mathbf{x}^T \mathbf{A} \mathbf{x} /
         \mathbf{x}^T \mathbf{B} \mathbf{x} \right) ^ p$, where
 $\mathbf{x} \sim N_n \left(\boldsymbol{\mu}, \boldsymbol{\Sigma}\right)$.
 
-These are implemented in `pqfr(quantile, A, B, power, ...)`,
-`dqfr(quantile, A, B, power, ...)`, and
-`qqfr(probability, A, B, power, ...)`, whose usage mimics that of
-regular distribution-related functions.
+The main front-end functions are `dqfr(quantile, A, B, power, ...)`,
+`pqfr(quantile, A, B, power, ...)`,
+`qqfr(probability, A, B, power, ...)`, `rqfr(nit, A, B, power, ...)`,
+and `mqfr(power, A, B, ...)`, whose names and usage mimic those of
+regular distribution-related functions, e.g., `dnorm()`. (For more
+details on the moments, see below.)
+
+`A` and `B` are arbitrarily structured square matrices that specify the
+numerator and denominator quadratic forms (default identity matrix).
+Power transformation is possible with the argument `power` (the exponent
+$p$ above; default `1`). The optional arguments `mu` and `Sigma` specify
+the mean and covariance of the random vector $\mathbf{x}$, which by
+default is a standard multivariate normal variable. A few different
+evaluation algorithms are available within `dqfr()` and `pqfr()` through
+the optional argument `method` (see `vignette("qfratio_distr")` for
+details).
 
 ``` r
-## Example parameters
+## Arbitrary example parameters
 nv <- 4
 A <- diag(1:nv)
 B <- diag(sqrt(nv:1))
@@ -241,35 +139,35 @@ dqfr(quantiles, A, B)
 qqfr(c(0.05, 0.01, 0.001), A, B, lower.tail = FALSE)
 #> [1] 3.111025 3.654857 3.921405
 
-## Comparing profiles
-qseq <- seq.int(1 / sqrt(nv) - 0.2, nv + 0.2, length.out = 100)
-
-## Generate p-value sequences for
+## Graphical examples
+## Generate and plot p-value sequences for
 ## (x^T A x) / (x^T B x) where x ~ N(0, I) vs
 ## (x^T A x) / (x^T B x) where x ~ N(mu, I)
+qseq <- seq.int(1 / sqrt(nv) - 0.2, nv + 0.2, length.out = 100)
 pseq_central <- pqfr(qseq, A, B)
 pseq_noncent <- pqfr(qseq, A, B, mu = mu)
 
-## Graphical comparison
 plot(qseq, type = "n", xlim = c(1 / sqrt(nv), nv), ylim = c(0, 1),
-     xlab = "q", ylab = "F(q)")
+     xlab = "q", ylab = "F(q)",
+     panel.first = abline(h = c(0, 1), col = "gray"))
 lines(qseq, pseq_central, col = "royalblue4", lty = 1)
 lines(qseq, pseq_noncent, col = "tomato", lty = 2)
-legend("topleft", legend = c("central", "noncentral"),
-       col = c("royalblue4", "tomato"), lty = 1:2)
+abline(h = c(0.95, 0.99, 0.999), col = "#27408B46", lty = 3)
+abline(v = qqfr(c(0.95, 0.99, 0.999), A, B), col = "#27408B46", lty = 3)
+legend("topleft", legend = c("central", "noncentral", "quantiles (central)"),
+       col = c("royalblue4", "tomato", "#27408B46"), lty = 1:3)
 ```
 
 <img src="man/figures/README-examples_distr-1.png" alt="" width="100%" />
 
 ``` r
 
-## Generate density sequences for
+## Generate and plot density sequences for
 ## (x^T A x) / (x^T B x) where x ~ N(0, I) vs
 ## (x^T A x) / (x^T B x) where x ~ N(mu, I)
 dseq_central <- dqfr(qseq, A, B)
 dseq_noncent <- dqfr(qseq, A, B, mu = mu)
 
-## Graphical comparison
 plot(qseq, type = "n", xlim = c(1 / sqrt(nv), nv), ylim = c(0, 0.7),
      xlab = "q", ylab = "f(q)")
 lines(qseq, dseq_central, col = "royalblue4", lty = 1)
@@ -279,6 +177,162 @@ legend("topright", legend = c("central", "noncentral"),
 ```
 
 <img src="man/figures/README-examples_distr-2.png" alt="" width="100%" />
+
+``` r
+
+## Random sample of (x^T A x) / (x^T B x) where x ~ N(0, I)
+sample_central <- rqfr(10000, A, B)
+
+## Sample mean and variance
+mean(sample_central)
+#> [1] 1.724903
+var(sample_central)
+#> [1] 0.4865079
+
+## Analytic mean and variance
+(mean_central <- mqfr(1, A, B))
+#> [1] 1.724404
+(var_central <- mqfr(2, A, B) - mean_central ^ 2)
+#> [1] 0.4943017
+
+## Compare analytic and Monte Carlo distributions
+hist(sample_central, freq = FALSE, col = "#FF634770",
+     xlim = c(1 / sqrt(nv), nv), ylim = c(0, 0.7), xlab = "q",
+     main = "Analytic (blue) vs Monte Carlo (red)")
+lines(qseq, dseq_central, col = "royalblue4")
+abline(v = mean_central, lty = 2, col = "royalblue4")
+abline(v = mean(sample_central), lty = 3, col = "tomato")
+```
+
+<img src="man/figures/README-examples_distr-3.png" alt="" width="100%" />
+
+### Moments
+
+This functionality concerns evaluation of the following moments:
+$\mathrm{E} \left( \left( \mathbf{x}^T \mathbf{A} \mathbf{x} \right)^p /
+\left( \mathbf{x}^T \mathbf{B} \mathbf{x} \right)^q \right)$ and
+$\mathrm{E} \left( \left( \mathbf{x}^T \mathbf{A} \mathbf{x} \right)^p /
+\left[ \left( \mathbf{x}^T \mathbf{B} \mathbf{x} \right)^q
+\left( \mathbf{x}^T \mathbf{D} \mathbf{x} \right)^r \right] \right)$,
+where
+$\mathbf{x} \sim N_n \left(\boldsymbol{\mu}, \boldsymbol{\Sigma}\right)$.
+
+These moments can be evaluated by either series expression ([Smith,
+1989](#ref-Smith1989), [1993](#ref-Smith1993); [Hillier et al.,
+2009](#ref-HillierEtAl2009), [2014](#ref-HillierEtAl2014); [Bao and Kan,
+2013](#ref-BaoKan2013)) or numerical integration. The former is the
+default method in this package, as it typically allows for better
+control of numerical error and faster evaluation.
+
+To handle numerical error in series expression, there is a custom class
+associated with a `print` and `plot` methods. This functionality can be
+used with `qfrm(A, B, p, q, ...)` and `qfmrm(A, B, D, p, q, r, ...)`,
+which concern the simple and multiple ratios, respectively, of the above
+forms.
+
+In fact, `mqfr()` introduced above is just a vectorized wrapper of
+`qfrm()` omitting this inspection functionality (though convergence is
+by default checked when `qfrm()` is called within `mqfr()`, throwing
+warnings for detected non-convergence).
+
+Here are some example uses, with some focus on application in
+evolutionary quantitative genetics ([Watanabe,
+2023](#ref-Watanabe2023cevo)).
+
+``` r
+## Arbitrary example matrices
+nv <- 4
+A <- diag(1:nv)
+B <- diag(sqrt(nv:1))
+
+## Expectation of (x^T A x)^2 / (x^T x)^2 where x ~ N(0, I)
+qfrm(A, p = 2)
+#> 6.666667
+#> This value is exact
+
+## Compare with Monte Carlo mean
+mean(rqfr(1000, A = A, p = 2))
+#> [1] 6.727566
+
+## Expectation of (x^T A x)^1/2 / (x^T x)^1/2
+(mom_A0.5 <- qfrm(A, p = 1/2))
+#> 1.567224 with error bound = -6.335806e-19 (one-sided)
+#> Possible range: 1.567224 1.567224
+
+## Monte Carlo mean
+mean(rqfr(1000, A = A, p = 1/2))
+#> [1] 1.566541
+
+## plot method for inspecting convergence and error bound
+plot(mom_A0.5)
+```
+
+<img src="man/figures/README-examples-1.png" alt="" width="100%" />
+
+``` r
+
+## Expectation of (x^T x) / (x^T A^-1 x)
+##   = "average conditional evolvability" in quantitative genetics
+(avr_cevoA <- qfrm(diag(nv), solve(A)))
+#> 2.11678 with error bound = 2.775558e-15 (one-sided)
+#> Possible range: 2.11678 2.11678
+
+mean(rqfr(1000, A = diag(nv), B = solve(A), p = 1))
+#> [1] 2.157476
+plot(avr_cevoA)
+```
+
+<img src="man/figures/README-examples-2.png" alt="" width="100%" />
+
+``` r
+
+## Expectation of (x^T x)^2 / (x^T A x) (x^T A^-1 x)
+##   = "average autonomy" in quantitative genetics
+(avr_autoA <- qfmrm(diag(nv), A, solve(A), p = 2, q = 1, r = 1))
+#> 0.8416553
+#> Error bound unavailable; recommended to inspect plot() of this object
+
+mean(rqfmr(1000, A = diag(nv), B = A, D = solve(A), p = 2, q = 1, r = 1))
+#> [1] 0.8399772
+plot(avr_autoA)
+```
+
+<img src="man/figures/README-examples-3.png" alt="" width="100%" />
+
+``` r
+
+## Expectation of (x^T A B x) / ((x^T A^2 x) (x^T B^2 x))^1/2
+##   = "average response correlation" in quantitative genetics
+## whose Monte Carlo evaluation is called the "random skewers" analysis,
+## while this is essentially an analytic solution (with slight truncation error)
+(avr_rcorA <- qfmrm(crossprod(A, B), crossprod(A), crossprod(B),
+                    p = 1, q = 1/2, r = 1/2))
+#> 0.8462192
+#> Error bound unavailable; recommended to inspect plot() of this object
+
+mean(rqfmr(1000, A = crossprod(A, B), B = crossprod(A), D = crossprod(B),
+           p = 1, q = 1/2, r = 1/2))
+#> [1] 0.8445891
+plot(avr_rcorA)
+```
+
+<img src="man/figures/README-examples-4.png" alt="" width="100%" />
+
+``` r
+
+
+## More complex (but arbitrary) example
+## Expectation of (x^T A x)^2 / (x^T B x)^3 where x ~ N(mu, Sigma)
+mu <- 1:nv / nv
+Sigma <- diag(runif(nv) * 3)
+(mom_A2B3 <- qfrm(A, B, p = 2, q = 3, mu = mu, Sigma = Sigma,
+                  m_ser = 500, use_cpp = TRUE))
+#> 0.9418176 with error bound = 6.106227e-16 (two-sided)
+#> Possible range: 0.9418176 0.9418176
+plot(mom_A2B3)
+```
+
+<img src="man/figures/README-examples-5.png" alt="" width="100%" />
 
 ## Copyright notice
 
@@ -394,6 +448,15 @@ Watanabe, J. (2023) Exact expressions and numerical evaluation of
 average evolvability measures for characterizing and comparing **G**
 matrices. *Journal of Mathematical Biology*, **86**, 95.
 doi:[10.1007/s00285-023-01930-8](https://doi.org/10.1007/s00285-023-01930-8).
+
+</div>
+
+<div id="ref-Watanabe2024evol_qf" class="csl-entry">
+
+Watanabe, J. (2024) Distribution theories for genetic line of least
+resistance and evolvability measures. *Journal of Evolutionary Biology*,
+**37**, 1576–1590.
+doi:[10.1093/jeb/voae049](https://doi.org/10.1093/jeb/voae049).
 
 </div>
 
